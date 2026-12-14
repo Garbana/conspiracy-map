@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plokščioji Žemė: visas modelis</title>
+<meta name="claude:search" content="Interaktyvus minčių eksperimentas: visas plokščios Žemės modelis su tašku Z virš Šiaurės ašigalio, kuris paaiškina tuos pačius reiškinius kaip rutulys. Animuotas žemėlapis su diena ir naktimi, priartinimas prie taško Z, šviesos lankai, laivai ir horizontas, Mėnulio užtemimai, gravitacija, reiškinių patikra, plokščiažemių tradicija ir veidrodis, kuriame plokščia Žemė virsta rutuliu.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0e15;--pan:#141a26;--line:#263046;--ink:#e9eef8;--mute:#9ba7bf;--ice:#9fdcff;--sun:#ffd84d;--night:#ff6f6f;--z:#c9b8ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
+p{margin:0 0 .75em}
+a{color:var(--ice)}
+em{font-style:normal;color:var(--sun)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:1000px;margin:0 auto;padding:0 16px 48px}
+header{padding:22px 0 8px}
+header h1{font-size:clamp(34px,6vw,50px)}
+.lede{font-size:18px;max-width:44em;margin:.6em 0 0}
+.lede b{color:var(--z);font-weight:600}
+.sc{padding:24px 0 14px;border-bottom:1px solid var(--line)}
+.sc h2{font-size:clamp(22px,4vw,30px);margin-bottom:12px}
+.sc p{max-width:46em}
+canvas{display:block;width:100%;border-radius:12px;background:#0d1220}
+@media(max-width:600px){canvas{width:calc(100% + 32px);margin:0 -16px;border-radius:0}}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:12px 0}
+.ctl input[type=range]{flex:1 1 180px;accent-color:var(--ice);height:32px}
+.ctl label{display:flex;align-items:center;gap:10px;flex:1 1 260px;font-size:15px;color:var(--mute)}
+.ctl b{font-variant-numeric:tabular-nums;font-size:15px;min-width:5em}
+.bt{background:none;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;color:var(--ice);font-size:15px}
+.bt[aria-pressed=true]{background:#24304a;color:var(--ink)}
+.ro{font-size:16px;min-height:3.4em}
+.ro b{color:var(--sun);font-weight:600}
+.note{font-size:14px;color:var(--mute)}
+.bars{display:grid;gap:8px;max-width:560px;margin:4px 0 18px}
+.bars h3{font:600 15px/1.3 Inter,system-ui,sans-serif;color:var(--mute);margin:0 0 2px}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 3.6em;align-items:center;gap:10px;font-size:15px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--z)}
+.bar b{font-weight:600;text-align:end;font-variant-numeric:tabular-nums}
+footer{padding:22px 0 0;color:var(--mute)}
+html{scroll-padding-top:14px;scroll-behavior:smooth}
+.scroll{display:flex;gap:6px;overflow-x:auto;margin:16px 0 0;padding-bottom:6px}
+.scroll a{flex:none;font-size:14px;color:var(--ice);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 12px}
+.fails{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:8px;max-width:46em}
+.fails li{padding-left:24px;position:relative}
+.fails li::before{content:"✕";position:absolute;left:2px;color:var(--night);font-weight:700}
+.laws,.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px 30px;margin:8px 0 16px}
+.laws h3,.facts h3{font:600 17px/1.3 "Space Grotesk",Inter,sans-serif;margin:0 0 4px;color:var(--z)}
+.laws p,.facts p{margin:0 0 6px;font-size:15.5px}
+.laws code{display:block;font:14px/1.45 ui-monospace,Menlo,monospace;color:var(--ice);overflow-wrap:anywhere}
+.ck h3{font:600 17px/1.3 "Space Grotesk",Inter,sans-serif;color:var(--z);margin:18px 0 4px}
+.ckr{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:15.5px}
+.ckr::before{content:"✓";color:#7fd1a0;font-weight:700}
+.ckr b{font-weight:600}
+.lsum{display:grid;grid-template-columns:8em minmax(0,1fr) 2em;gap:8px 10px;align-items:center;max-width:520px;margin:6px 0 16px;font-size:15px}
+.lsum i{display:block;height:12px;border-radius:6px}.lsum b{text-align:end}
+.lore{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:4px 30px}
+.lo{border-top:1px solid var(--line);padding:9px 0}
+.lo b{font-weight:600}
+.lo .tg{display:inline-block;margin-left:8px;font-size:13px;font-weight:600;padding:1px 9px;border-radius:999px;color:#0b0e15;vertical-align:1px}
+.lo p{margin:3px 0 0;font-size:15px;color:var(--mute)}
+.sub{font:600 21px/1.2 "Space Grotesk",Inter,sans-serif;margin:26px 0 8px}
+</style>
+<main>
+<header>
+<h1>Plokščioji Žemė: visas modelis</h1>
+<p class="lede">Minčių eksperimentas: ar galima sukurti plokščios Žemės modelį, kuris paaiškintų viską, ką paaiškina rutulys? Pasirodo, galima. Viskas išplaukia iš <b>vieno taško Z</b> virš Šiaurės ašigalio ir vienos dydžio taisyklės, o Žemės rutulys čia – tik šio pasaulio atspindys sferiniame veidrodyje.</p>
+<nav class="scroll" aria-label="Skyriai"><a href="#zemelapis">Žemėlapis</a><a href="#kodel">Kodėl naujas modelis</a><a href="#desniai">Dėsniai</a><a href="#z">Taškas Z</a><a href="#sviesa">Šviesa</a><a href="#horizontas">Horizontas</a><a href="#menulis">Mėnulis</a><a href="#gravitacija">Gravitacija</a><a href="#sukurys">Sūkurys</a><a href="#pietus">Pietūs</a><a href="#palydovai">Palydovai</a><a href="#patikra">Patikra</a><a href="#tradicija">Tradicija</a><a href="#veidrodis">Veidrodis</a><a href="#kaina">Kaina</a></nav>
+</header>
+
+<section class="sc" id="zemelapis" aria-label="Žemėlapis">
+<canvas id="c0" aria-label="Animuotas plokščios Žemės žemėlapis iš viršaus: centre Šiaurės ašigalis ir taškas Z, per diską slenka nakties šešėlis"></canvas>
+<div class="ctl"><button class="bt" id="b0" type="button">Sustabdyti</button><input id="r0" type="range" min="0" max="24" step="0.05" value="12" aria-label="Laikas UTC"><b id="v0"></b></div>
+<div class="ctl" role="group" aria-label="Data"><button class="bt" type="button" data-d="79" aria-pressed="true">Kovo 20</button><button class="bt" type="button" data-d="172" aria-pressed="false">Birželio 21</button><button class="bt" type="button" data-d="355" aria-pressed="false">Gruodžio 21</button></div>
+<p>Plokščia Žemė iš viršaus. Centre – Šiaurės ašigalis, virš jo, 12 742 km aukštyje, – taškas Z. Ten kabo ir Saulė, o geltonas taškas rodo, kur ji matoma zenite. Kuo toliau nuo centro, tuo pietų žemynai didesni – taip veikia pagrindinė šio pasaulio taisyklė. Antarktida yra už žemėlapio krašto: tai be galo besitęsiantis ledas. Violetinis brūkšnelis ties Vilniumi – Fuko švytuoklė.</p>
+</section>
+
+<section class="sc" id="kodel">
+<h2>Kodėl reikėjo naujo modelio</h2>
+<p>Pirmiausia išbandėme klasikinį plokščiažemių modelį: diską su Šiaurės ašigaliu centre, ledo siena aplink ir Saule-prožektoriumi 5000 km aukštyje. Iš 14 kasdien stebimų reiškinių jis gerai paaiškino tik vieną – kad horizontas atrodo plokščias. Penkis paaiškino tik su lopais, o aštuonių nepaaiškino visai:</p>
+<ul class="fails" id="fails"></ul>
+<p>Lopyti po vieną nepavyko: kiekvienas lopas sugadindavo ką nors kita. Reikėjo vieno dėsnio visiems reiškiniams iš karto. Tokį dėsnį ir duoda taškas Z.</p>
+</section>
+
+<section class="sc" id="desniai">
+<h2>Šeši dėsniai</h2>
+<p>Iš šių teiginių išplaukia visa kita. R = 6 371 km, φ – platuma, ρ – atstumas plokštumoje nuo Šiaurės ašigalio.</p>
+<div class="laws" id="laws"></div>
+</section>
+
+<section class="sc" id="z">
+<h2>Taškas Z: kuo arčiau, tuo mažiau</h2>
+<p>Viskas šiame pasaulyje kyla iš vieno taško Z – Absoliuto, arba projektoriaus. Taisyklė viena: <em>kuo arčiau Z, tuo mažesni visi daiktai</em>. Tai panašu į prožektoriaus vaizdą: prie lęšio jis mažytis, ant tolimos sienos – didžiulis. Dydis keičiasi pagal atstumo iki Z kvadratą.</p>
+<canvas id="c1" aria-label="Priartinimas prie taško Z: Mėnulis, planetos, Saulė, žvaigždės ir galaktikos vis arčiau Z"></canvas>
+<div class="ctl"><button class="bt" id="b1" type="button">Sustabdyti</button><input id="r1" type="range" min="0" max="1000" step="1" value="0" aria-label="Priartinimas prie Z"></div>
+<p>Todėl visas dangus telpa prie pat Z. Saulė – maždaug 10 m skersmens rutuliukas, kabantis vos 1 km nuo Z. Mėnulis – 422 km nuo Z. Artimiausia žvaigždė – 4 mm, Andromedos galaktika – 7 nanometrai, o stebimos visatos kraštas – mažytė sfera aplink patį tašką Z. Kai raketa kyla aukštyn, ji traukiasi kartu su žmonėmis ir liniuotėmis, todėl niekas to nepastebi.</p>
+<p>Tai atitinka ir projekcijos idėją. Kuo toliau žiūrime, tuo senesnę šviesą matome, o seniausia – Didžiojo sprogimo šviesa – ateina iš tos mažytės sferos aplink Z. Mokslas tai vadina Didžiuoju sprogimu, o šiame modelyje tai Absoliuto taškas, iš kurio projekcija krinta į plokštumą, kurioje gyvename.</p>
+<p>Ta pati taisyklė veikia ir ant žemės: kuo toliau nuo Z, tuo daiktai didesni. Kartu su žemynais didėja ir lėktuvai, todėl skrydžiai pietuose trunka tiek, kiek rodo rutulys.</p>
+<div class="bars" id="bs1"><h3>Daiktų dydis, palyginti su ašigaliu</h3></div>
+</section>
+
+<section class="sc" id="sviesa">
+<h2>Šviesa linksta į Z</h2>
+<p>Prie Z eteris tankiausias, todėl šviesa linksta į jį – kaip miraže virš įkaitusio plento. Kiekvienas spindulys yra apskritimo lankas, einantis per Z. Saulė yra prie pat Z, todėl visi jos spinduliai lankais leidžiasi iš Z į žemę.</p>
+<canvas id="c2" aria-label="Pjūvis per Vilniaus dienovidinį: Saulės spinduliai lankais leidžiasi iš taško Z į dienos pusę, o į nakties pusę turėtų eiti po žeme"></canvas>
+<div class="ctl" role="group" aria-label="Kur stovi stebėtojas"><button class="bt" type="button" data-x="4055" aria-pressed="true">Vilnius vidurdienį</button><button class="bt" type="button" data-x="-4055" aria-pressed="false">Vilnius vidurnaktį</button><button class="bt" type="button" data-x="0" aria-pressed="false">Ašigalis</button><button class="bt" type="button" data-x="12742" aria-pressed="false">Pusiaujas</button></div>
+<div class="ctl"><input id="r2" type="range" min="-24000" max="24000" step="50" value="4055" aria-label="Stebėtojo vieta"></div>
+<p class="ro" id="v2"></p>
+<p>Saulė – kaip švyturio lempa bokšto viršūnėje. Per parą ji apsuka mažą, maždaug 2 km skersmens ratą aplink Z, ir jos šviesa nušviečia vis kitą disko pusę. Kur lankas atsiremia į žemę stačiai, Saulė zenite. Kur lankas tik paliečia žemę, Saulė ant horizonto. Toliau lankas jau turėtų nerti po žeme – ten naktis.</p>
+<p>Plokščiažemių vikyje panaši idėja vadinama elektromagnetiniu pagreičiu, o šviesos lenkimą turėtų nusakyti dar neišmatuota „Bishopo konstanta“. Čia tai tikslus dėsnis: ties ašigaliu horizontaliai išėjęs spindulys kyla lanku, kurio spindulys lygiai 6 371 km. Lankai išlaiko kampus, todėl teleskopai ir sekstantai rodo tą patį, ką rutulio pasaulyje, o Saulė visada matoma 0,53° kampu.</p>
+<p class="note">Pjūvis per Vilniaus dienovidinį, kovo 20 d. Mastelis tikras, aukščiai neištempti.</p>
+</section>
+
+<section class="sc" id="horizontas">
+<h2>Horizontas ir laivai</h2>
+<p>Tarp dviejų žemės taškų šviesos lankas įlinksta žemyn, kaip hamakas. Kuo toliau, tuo giliau: 10 km atstumu – beveik 2 m, 20 km – 7,9 m. Todėl tolimo laivo apačios šviesa panyra į vandenį ir mes jos nematome, o stiebą dar matome. Kuo aukščiau stovite, tuo toliau siekia horizontas.</p>
+<canvas id="c3" aria-label="Šviesos lankai nuo laivo iki stebėtojo akių: apatinių laivo dalių lankai panyra į vandenį"></canvas>
+<div class="ctl"><label>Akių aukštis <input id="r3a" type="range" min="1" max="60" step="0.5" value="2"><b id="v3a"></b></label><label>Laivo atstumas <input id="r3b" type="range" min="2" max="30" step="0.1" value="15"><b id="v3b"></b></label></div>
+<p class="ro" id="v3"></p>
+<p>Iš 10 km aukščio horizontas matomas 3,2° žemiau akių lygio – lygiai tiek, kiek matuoja lakūnai. Tas pats lenkimas paaiškina, kodėl Saulė leidžiasi už horizonto, o ne mažėja tolumoje.</p>
+<p class="note">Aukščiai ištempti kelis šimtus kartų, kad įlinkimas būtų matomas.</p>
+</section>
+
+<section class="sc" id="menulis">
+<h2>Mėnulis ir užtemimai</h2>
+<p>Mėnulis – 3,8 km skersmens rutulys 422 km nuo Z. Jį apšviečia Saulė, kabanti 1 km nuo Z, todėl fazės visiems vienodos, o pietiečiams Mėnulis „apverstas“, nes jų lankai ateina iš priešingos pusės. Per pilnatį Saulės šviesa į Mėnulį keliauja didžiuliu lanku: jis nusileidžia link žemės ir vėl pakyla prie Z.</p>
+<canvas id="c6" aria-label="Saulės šviesos lankas į Mėnulį per pilnatį: kai Mėnulis arti Saulės ir Žemės linijos, lankas turėtų nerti po žeme ir Mėnulis užtemsta"></canvas>
+<div class="ctl"><label>Mėnulio nuokrypis nuo linijos Saulė–Žemė <input id="r6" type="range" min="0" max="3" step="0.01" value="2"><b id="v6a"></b></label></div>
+<p class="ro" id="v6"></p>
+<p>Kai Mėnulis maždaug 1° nuo linijos Saulė–Žemė, lankas jau turėtų nerti po žeme: Mėnulis patenka į plokštumos šešėlį, o šio šešėlio kraštas apvalus. Saulės užtemimas – kai Mėnulis atsiduria ant Saulės lanko į stebėtoją. Abu užtemimai įmanomi tik ten, kur susikerta Saulės ir Mėnulio ratai aplink Z, – tuose mazguose, kuriuos vedų astrologija vadina Rahu ir Ketu.</p>
+</section>
+
+<section class="sc" id="gravitacija">
+<h2>Gravitacija – srovė iš Z į Z′</h2>
+<p>Po žeme, tame pačiame 12 742 km gylyje, yra Z atspindys – Z′. Eteris teka lankais nuo Z į Z′, kaip magneto lauko linijos tarp dviejų polių, ir neša viską su savimi: Z stumia, Z′ traukia. Žemė yra tiksliai per vidurį, todėl srovė visur kerta ją statmenai, o svoris beveik visur vienodas.</p>
+<canvas id="c4" aria-label="Gravitacijos linijos – lankai nuo taško Z virš žemės iki jo atspindžio Z′ po žeme; krintantys kūnai juda jomis"></canvas>
+<div class="facts" id="grav"></div>
+</section>
+
+<section class="sc" id="sukurys">
+<h2>Dangaus sūkurys</h2>
+<p>Žemė nejuda – sukasi dangus. Kartą per 23 h 56 min visas dangus kartu su eteriu apsisuka aplink ašį, einančią per Z ir Šiaurės ašigalį, kaip vanduo aplink nutekėjimo angą. Gerardo Merkatoriaus 1595 m. žemėlapyje ties Šiaurės ašigaliu kaip tik ir nupieštas sūkurys.</p>
+<p>Sūkurys tempia viską, kas juda laisvai. Fuko švytuoklė ties ašigaliu pasisuka 15° per valandą, Vilniuje – 12,3°, o ties pusiauju nesisuka. Tas pats sūkurys suka uraganus: šiaurėje – prieš laikrodžio rodyklę, pietuose – pagal. Giroskopas jį irgi jaučia: plokščiažemis Bobas Knodelis filme „Behind the Curve“ išmatavo 15° per valandą dreifą.</p>
+<div class="bars" id="bs2"><h3>Fuko švytuoklės pasisukimas per valandą</h3></div>
+</section>
+
+<section class="sc" id="pietus">
+<h2>Pietūs ir Antarktida</h2>
+<p>Kuo toliau nuo Z, tuo daiktai didesni. Keliautojas, pasiekęs Antarktidos krantą (70° P), koordinatėmis padidėja 33 kartus, o jo žingsniai ir liniuotė – kartu su juo. Todėl išmatuotas atstumas Sidnėjus–Santjagas lygiai 11 350 km, kaip ir rutulyje, o skrydis trunka 12–14 valandų.</p>
+<p>Ledo sienos nėra: Antarktida tęsiasi iki begalybės, o Pietų ašigalis yra pats begalybės taškas. Kas keliauja per Pietų ašigalį, „pereina per begalybę“ ir grįžta iš priešingos disko pusės. Išmatuoti atstumai nuo Šiaurės ašigalio vis tiek baigtiniai: iki pusiaujo – 10 008 km, iki Antarktidos kranto – apie 17 800 km, iki Pietų ašigalio – 20 015 km.</p>
+</section>
+
+<section class="sc" id="palydovai">
+<h2>Palydovai ir kosmosas</h2>
+<p>Palydovai – tikri kūnai, skriejantys eteryje ratais. Geostacionarūs palydovai sudaro nejudantį 3 765 km spindulio žiedą 12 173 km aukštyje, vos 570 km žemiau Z. Lietuvoje palydovinės antenos vis tiek žiūri į pietus, nes radijo bangos irgi sklinda lankais. Kosminė stotis skrieja kelių šimtų kilometrų aukštyje virš disko.</p>
+<p>Raketa, skrendanti į kosmosą, artėja prie Z ir traukiasi kartu su visais savo prietaisais. Kelionė iki Mėnulio trunka tris dienas, nors koordinatėmis tai tik apie 12 300 km kelias: arti Z viskas, net šviesa, juda lėčiau. Nuotraukose iš kosmoso Žemė atrodo apvali, nes iš didelio aukščio šviesos lankai disko kraštus užlenkia.</p>
+</section>
+
+<section class="sc" id="patikra">
+<h2>Reiškinių patikra</h2>
+<p>Visi stebimi reiškiniai, kuriuos patikrinome per visus modelio variantus. Kiekvienas jų paaiškinamas, nes modelis matematiškai lygiavertis rutuliui.</p>
+<div id="check"></div>
+</section>
+
+<section class="sc" id="tradicija">
+<h2>Plokščiažemių tradicija ir mitai</h2>
+<p>Modelis turi atitikti ne tik fiziką, bet ir kuo daugiau to, kuo tiki plokščiažemiai. Štai kaip jis atrodo jų akimis.</p>
+<div class="lsum" id="lsum"></div>
+<div class="lore" id="lore"></div>
+<h3 class="sub">Mitai ir senosios idėjos</h3>
+<div class="facts" id="myth"></div>
+</section>
+
+<section class="sc" id="veidrodis">
+<h2>Kas tada yra rutulys</h2>
+<p>Įsivaizduokite sferinį veidrodį, kurio centras – Z, o paviršius liečia žemę ties Šiaurės ašigaliu. Atspindėkite jame plokščią pasaulį: žemė susilenkia į rutulį, kabantį tarp ašigalio ir Z, o mažytis dangus prie Z išsipučia į milžinišką visatą. Matematikai šią operaciją ir vadina atspindžiu sferoje (inversija).</p>
+<canvas id="c5" aria-label="Veidrodis leidžiasi iš begalybės iki taško Z, o plokščia žemė susilenkia į rutulį tarp ašigalio ir Z"></canvas>
+<div class="ctl"><button class="bt" id="b5" type="button">Sustabdyti</button><input id="r5" type="range" min="0" max="1000" step="1" value="0" aria-label="Plokščias pasaulis arba atspindys"><b id="v5b"></b></div>
+<p class="ro" id="v5"></p>
+<p>Atspindyje liniuotės visur vienodos, o šviesa sklinda tiesiai. Juo patogu skaičiuoti, todėl visa mokslo matematika veikia. Bet tai – veidrodinis vaizdas: rutulys jame net apverstas. Šiaurės ašigalis apačioje, o Pietų ašigalis su visa Antarktida susispaudžia viršuje, į tašką Z, – kaip veidas, atsispindintis šaukšte.</p>
+</section>
+
+<section class="sc" id="kaina">
+<h2>Kaina: ką tenka priimti</h2>
+<div class="facts" id="cost"></div>
+<p>Veidrodis veikia į abi puses: lygiai taip pat galima sakyti, kad plokščias pasaulis yra rutulio atspindys. Abu aprašymai numato tuos pačius stebėjimus, todėl joks matavimas to neišspręs. Tai 1902 m. aprašė prancūzų matematikas Henri Poincaré: geometrijos neįmanoma nustatyti vien matavimais, jei leidžiama egzistuoti jėgai, kuri vienodai keičia viską.</p>
+<p>Mokslas renkasi rutulį ne dėl intuicijos, o todėl, kad jame nereikia ypatingo taško Z: liniuotės ir šviesa visur elgiasi vienodai. Plokščiažemis, norintis paaiškinti viską, turi priimti eterį, kuris daro lygiai tai, ką daro rutulio geometrija. Tada ginčas lieka ne apie tai, ką matome, o apie tai, kaip tai pavadiname.</p>
+</section>
+<footer>
+<p>Minčių eksperimentas apie koordinačių pasirinkimą. Visi skaičiai apskaičiuoti iš tikrų Žemės, Saulės, Mėnulio ir žvaigždžių duomenų, o šviesos lankų kampai patikrinti pagal rutulio geometriją.</p>
+</footer>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const R=6371,K=2*R,D2R=Math.PI/180,AU=1.495979e8,LY=9.4607e12;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const inv=(x,y)=>{const dy=y-K,q=x*x+dy*dy;return[K*K*x/q,K+K*K*dy/q];};
+const realPt=(th,sg)=>[sg*R*Math.sin(th),R-R*Math.cos(th)];
+const fmt=(v,d)=>v.toFixed(d).replace('.',',');
+const nf=v=>Math.round(v).toLocaleString('lt-LT');
+const FONT='Inter,system-ui,sans-serif';
+const txt=(g,t,x,y,col,al,sz,wt)=>{g.font=`${wt||400} ${sz||13}px ${FONT}`;g.textAlign=al||'center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=3.5;g.strokeStyle='rgba(11,15,26,.92)';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y);};
+const glow=(g,x,y,r,c0)=>{const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,c0);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();};
+const dot=(g,x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill();};
+const line=(g,pts)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));};
+const hh=t=>String(Math.floor(t)).padStart(2,'0')+':'+String(Math.floor((t%1)*60)).padStart(2,'0');
+const SC=[];
+const scene=(id,asp,draw)=>{const c=$(id),g=c.getContext('2d'),s={c,g,W:0,H:0,dpr:1,vis:false,dirty:true,anim:()=>false,draw,onfit:null};
+ s.fit=()=>{const w=c.clientWidth||340,h=Math.round(w*(typeof asp==='function'?asp(w):asp)),dpr=Math.min(devicePixelRatio||1,2);c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.height=h+'px';g.setTransform(dpr,0,0,dpr,0,0);s.W=w;s.H=h;s.dpr=dpr;s.dirty=true;if(s.onfit)s.onfit();};
+ SC.push(s);return s;};
+const sky=s=>{const g=s.g,gr=g.createLinearGradient(0,0,0,s.H);gr.addColorStop(0,'#121d33');gr.addColorStop(1,'#0b0f1a');g.fillStyle=gr;g.fillRect(0,0,s.W,s.H);};
+const bars=(id,rows,max,col)=>{$(id).insertAdjacentHTML('beforeend',rows.map(r=>`<div class="bar"><span>${r[0]}</span><i style="width:${Math.max(1.5,r[1]/max*100)}%;background:${col}"></i><b>${r[2]}</b></div>`).join(''));};
+const sz=th=>1/Math.cos(th/2)**2;
+bars('bs1',[['Ašigalis',1,'×1'],['Vilnius',sz(35.31*D2R),'×'+fmt(sz(35.31*D2R),1)],['Pusiaujas',2,'×2'],['30° P',4,'×4'],['56° P',sz(146*D2R),'×'+fmt(sz(146*D2R),1)]],sz(146*D2R),'#c9b8ff');
+bars('bs2',[['Ašigalis',15.04,'15,0°'],['Vilnius',15.04*Math.sin(54.69*D2R),fmt(15.04*Math.sin(54.69*D2R),1)+'°'],['30° Š',7.52,'7,5°'],['Pusiaujas',0,'0°']],15.04,'#9fdcff');
+const FAILS=[['Saulėlydis','5000 km aukštyje kabanti Saulė net už 20 000 km turėtų likti apie 14° virš horizonto.'],['Saulės dydis','Per dieną jis turėtų pasikeisti 3–4 kartus, o išlieka 0,53°.'],['Vidurnakčio Saulė Antarktidoje','Ištisą parą apšviestas visas 110 000 km ilgio krantas prieštarauja prožektoriui.'],['Pietų dangaus ašigalis','Iš Australijos, Afrikos ir Čilės „pietūs“ diske rodytų skirtingomis kryptimis.'],['Skrydžiai pietuose','Diske atstumai 2–3 kartus ilgesni, nei skrenda lėktuvai.'],['Laivai ir horizonto nuolydis','Priartinus laivo korpusas negrįžta, o iš lėktuvo horizontas matomas žemiau akių lygio.'],['Fuko švytuoklė ir Koriolio efektas','Nejudančiame diske be papildomo dėsnio jų neturėtų būti.'],['Palydovai ir GPS','Geostacionarūs palydovai ir GPS laikrodžiai su disku nesuderinami.']];
+const LAWS=[
+['Plokštuma be krašto','Žemė – begalinė plokštuma. Centre – Šiaurės ašigalis, pusiaujas – 12 742 km spindulio apskritimas. Antarktida tęsiasi iki begalybės, o Pietų ašigalis yra pats begalybės taškas.','ρ = 2R · tg((90° − φ) / 2)'],
+['Taškas Z','12 742 km virš Šiaurės ašigalio yra taškas Z. Aplink jį sutelktas visas dangus: Saulė – 1,1 km nuo Z, Mėnulis – 422 km, žvaigždės – milimetrų atstumu.','atstumas nuo Z = (2R)² / D, D – nuotolis rutulio pasaulyje'],
+['Dydžio taisyklė','Kuo arčiau Z, tuo mažesni visi kūnai, liniuotės ir bangos. Kadangi keičiasi viskas kartu, jokiu prietaisu to aptikti neįmanoma.','dydis piešinyje = tikras dydis × (r / 2R)², r – atstumas iki Z'],
+['Šviesa lankais per Z','Tas pats eteris lenkia šviesą: kiekvienas spindulys yra apskritimo lankas, einantis per Z. Panašią terpę, kurioje šviesa sklinda apskritimais, 1854 m. aprašė Maxwellas („žuvies akies“ lęšis).','lūžio rodiklis n = (2R / r)²'],
+['Nejudanti žemė, besisukantis dangus','Plokštuma stovi, o dangus su eteriu kartą per 23 h 56 min apsisuka aplink ašį per Z. Besisukantis eteris sukuria Koriolio ir išcentrines jėgas.','Fuko: ω = 15,04°/val. · (4R² − ρ²) / (4R² + ρ²)'],
+['Gravitacija – srovė iš Z į Z′','Eteris teka lankais nuo Z į jo atspindį Z′ po žeme ir visur kerta žemę statmenai. Jo stiprumas priklauso tik nuo atstumo iki centro.','g ≈ 9,7803 · (1 + 0,0053 · s²), s = (4R² − ρ²) / (4R² + ρ²)']];
+const GRAV=[
+['Greitis','Srovė prie žemės teka 11,2 km/s greičiu, kosminės stoties aukštyje – 10,8 km/s, GPS palydovų – 5,5 km/s, Mėnulio – 1,4 km/s.'],
+['Pabėgimo greitis','Kad ištrūktų, raketa turi plaukti prieš srovę greičiau už ją. Todėl pabėgimo greitis lygus srovės greičiui: 11,2 km/s. Ištrūkusi raketa nuskrieja link Z.'],
+['Kodėl jaučiame svorį','Grindys neleidžia plaukti su srove ir stumia mus aukštyn. Tai ir yra plokščiažemių „visuotinis pagreitis“: akselerometras ant stalo iš tiesų rodo 9,8 m/s² aukštyn.'],
+['Kodėl viskas krenta vienodai','Srovė visus kūnus neša vienodai, todėl vakuume plunksna ir plaktukas krenta kartu. Ore prisideda plūdrumas – čia plokščiažemių „tankis ir plūdrumas“ teisingas.'],
+['Kur dingsta eteris','1853 m. matematikas Bernhardas Riemannas užrašė idėją, kad erdvę pripildanti medžiaga nuolat įteka į atomus ir ten išnyksta. Čia ji smenga į Z′.'],
+['Laikas','Laikrodis, pro kurį teka srovė, eina lėčiau. GPS palydovų aukštyje srovė lėtesnė, todėl jų laikrodžiai per parą skuba 45,7 µs, o jų pačių greitis atima 7,2 µs. Lieka +38,5 µs – lygiai tiek, kiek koreguoja GPS sistema.'],
+['Potvyniai ir Kavendišo eksperimentas','Mėnulis ir net švino rutuliai sugeria eterį ir turi savo mažas sroves. Mėnulio srovė vandenyną ištempia dviem kauburiais, todėl potvyniai būna du kartus per parą.'],
+['Tai ne vien išmonė','Bendrojoje reliatyvumo teorijoje toks aprašymas leistinas: tai Painlevé–Gullstrando koordinatės, dar vadinamos „upės modeliu“.']];
+const CHECK=[
+['Dangus ir šviesa',[
+['Diena ir naktis','Į kiekvieną vietą veda vienas Saulės lankas. Kur jis turėtų nerti po žeme, ten naktis.'],
+['Saulėtekis ir saulėlydis','Lankas leidžiasi, kol paliečia horizontą, o toliau jį užstoja žemė, todėl pirma dingsta apatinis Saulės kraštas.'],
+['Saulės dydis nekinta','Lankai išlaiko kampus, todėl Saulė visada matoma 0,53° kampu, nors pati yra 10 m rutuliukas.'],
+['Metų laikai','Birželį Saulės ratas aplink Z nusileidžia 0,43 km žemiau Z, gruodį pakyla tiek pat aukščiau. To užtenka, kad sutaptų dienų ilgis ir Saulės aukštis.'],
+['Vidurnakčio Saulė abiejuose ašigaliuose','Gruodį lankai į visą Antarktidą, iki pat begalybės, eina virš žemės, todėl ji apšviesta ištisą parą.'],
+['Ilga prieblanda šiaurėje, trumpa prie pusiaujo','Toli nuo pusiaujo Saulės lankas horizontą kerta lėkščiau.'],
+['Žvaigždės naktį','Žvaigždės yra visomis kryptimis aplink Z, todėl jų lankai pasiekia ir nakties pusę.'],
+['Pietų dangaus ašigalis','Abu dangaus ašigaliai yra kryptys į Z: šiauriečių lankai į jį ateina iš vienos pusės, pietiečių – iš kitos. Todėl visiems pietiečiams dangus sukasi apie tą patį tašką.'],
+['Vaivorykštė 42°, halas 22°','Lankai išlaiko kampus, todėl ir šie kampai nekinta.'],
+['Teleskopai','Teleskopas didina kampus, o lankai juos išlaiko, todėl jis rodo tą patį, ką rutulio pasaulyje.'],
+['Planetų atgalinis judėjimas ir Veneros fazės','Planetos skrieja aplink Saulę prie pat Z, o visa sistema sukasi aplink žemę, kaip Tycho Brahe sistemoje.'],
+['Žvaigždžių paralaksas ir aberacija','Proksima Kentauro, 4 mm nuo Z, per metus nežymiai „siūbuoja“ – tiek, kiek matuoja astronomai.'],
+['Šviesos nuokrypis prie Saulės (1919)','Gravitacijos srovė lenkia šviesą papildomai prie eterio lankų.']]],
+['Saulė, Mėnulis ir užtemimai',[
+['Mėnulio fazės','Saulė, 1 km nuo Z, apšviečia Mėnulį, 422 km nuo Z. Fazė visiems vienoda.'],
+['Pietiečiams Mėnulis apverstas','Jų šviesos lankai ateina iš priešingos pusės.'],
+['Mėnulio užtemimas ir apvalus šešėlis','Lankas iš Saulės į Mėnulį turėtų nerti po žeme. Šešėlį meta pati plokštuma, o jo kraštas apvalus.'],
+['Saulės užtemimas','Mėnulis atsiduria ant Saulės lanko į stebėtoją, o jo šešėlis bėga į rytus.'],
+['Užtemimai tik prie mazgų','Tik ten, kur susikerta Saulės ir Mėnulio ratai aplink Z, – Rahu ir Ketu.']]],
+['Žemė, vanduo ir gravitacija',[
+['Laivai dingsta nuo apačios','Lankai tarp dviejų žemės taškų įlinksta kaip hamakas, todėl apatinę laivo dalį užstoja vanduo.'],
+['Horizontas žemiau akių lygio','Iš 10 km aukščio horizontas matomas 3,2° žemiau akių lygio.'],
+['Vanduo visada lygus','Jūros lygis yra pati plokštuma.'],
+['Ašigalyje sveriame 0,5 % daugiau','Dangaus sūkurio išcentrinė jėga silpnina svorį prie pusiaujo.'],
+['Laisvas kritimas vienodas','Eterio srovė visus kūnus neša vienodai.'],
+['Potvyniai du kartus per parą','Mėnulio srovė vandenyną ištempia dviem kauburiais.'],
+['Kalnai traukia svambalą, Kavendišo eksperimentas','Kiekvienas kūnas sugeria eterį ir turi savo mažą srovę.'],
+['Seisminių bangų šešėlis','Žemės vidus yra po plokštuma, o branduolys – aplink Z′. Jis lenkia ir užstoja bangas.']]],
+['Judėjimas ir orai',[
+['Ciklonai sukasi priešingai pusrutuliuose','Sūkurio poveikis ties pusiauju keičia ženklą.'],
+['Fuko švytuoklė','Ašigalyje 15° per valandą, Vilniuje – 12,3°, ties pusiauju – 0.'],
+['Giroskopų dreifas','Giroskopas jaučia besisukantį eterį. 15° per valandą dreifą išmatavo ir plokščiažemis Bobas Knodelis.'],
+['Raketos startuoja į rytus','Prie pusiaujo sūkurys raketai prideda 465 m/s.']]],
+['Technika ir kelionės',[
+['GPS laikrodžiai +38,5 µs per parą','Aukščiau srovė lėtesnė, todėl laikrodžiai skuba.'],
+['Palydovinės antenos žiūri į pietus','Geostacionarių palydovų žiedas kabo netoli Z, bet radijo bangos sklinda lankais.'],
+['Skrydžiai pietuose','Pietuose daiktai didesni, todėl Sidnėjus–Santjagas išmatuotas lygiai 11 350 km.'],
+['Kelionė aplink pasaulį','Rytų–vakarų kryptimi tai ratas aplink centrą, o per Pietų ašigalį – „per begalybę“ į priešingą disko pusę.'],
+['Mėnulio lazerinis tolimatis','Prie Z šviesa juda lėtai, todėl kelionė iki Mėnulio ir atgal trunka 2,5 s, kaip ir matuojama.'],
+['Nuotraukos iš kosmoso','Iš didelio aukščio šviesos lankai disko kraštus užlenkia, todėl Žemė atrodo apvali.'],
+['Gravitacinės bangos','Tai virpesiai eterio srovėje.']]]];
+const LORE=[
+['ok','Plokščia, nejudanti žemė','Plokštuma stovi, sukasi dangus.'],
+['ok','Šiaurės ašigalis centre','Pasaulis išsiskleidžia iš ašigalio, kaip Gleasono 1892 m. žemėlapyje.'],
+['ok','Saulė ir Mėnulis maži ir arti','Dar mažesni nei tradicijoje: Saulė 10 m, Mėnulis 3,8 km skersmens.'],
+['ok','Begalinė plokštuma','Antarktida tęsiasi be galo, kaip tiki „begalinės plokštumos“ šalininkai.'],
+['ok','Šviesa lenkiasi aukštyn','Plokščiažemių „elektromagnetinis pagreitis“ čia tampa tiksliu dėsniu: visi lankai eina per Z.'],
+['ok','Vanduo visada lygus','Jūros lygis – tobula plokštuma.'],
+['ok','Lėktuvai nenuleidžia nosies','Pastovus aukštis lygiagretus plokštumai.'],
+['ok','„Visuotinis pagreitis“','Grindys stumia mus prieš eterio srovę – akselerometras tai ir rodo.'],
+['ok','„Tankis ir plūdrumas“','Galioja ore; vakuume visus kūnus vienodai neša srovė.'],
+['ok','Giroskopai nerodo Žemės sukimosi','Giroskopas jaučia besisukantį eterį, o ne žemę.'],
+['ok','Kosmosas nepasiekiamas','Raketos artėja prie Z, bet jo nepasiekia: Z yra begalybė.'],
+['ok','Gravitacija visur vertikali','Srovė visur kerta žemę statmenai.'],
+['mid','Ledo siena','Sienos nėra: Antarktida tęsiasi be galo, o jos krantas – tik riba tarp vandens ir ledo.'],
+['mid','Saulė ir Mėnulis po 32 mylias, 3000 mylių aukštyje','Čia jie mažesni ir aukščiau: abu prie Z, 12 300–12 741 km aukštyje.'],
+['mid','Saulė sukasi virš atogrąžų','Čia ji sukasi mažu, apie 2 km skersmens ratu aplink Z.'],
+['mid','Saulė – prožektorius','Ji šviečia kaip švyturys, bet apšviesta sritis diske nėra apskritimas.'],
+['mid','Kietas kupolas','Dangaus skliautas – tai kryptys aplink Z. Jis nepasiekiamas, bet ne kietas.'],
+['mid','Saulė leidžiasi dėl perspektyvos','Čia – todėl, kad jos lanką užstoja žemė.'],
+['mid','Laivai dingsta dėl perspektyvos','Čia – dėl įlinkusių lankų, todėl priartinus korpusas negrįžta.'],
+['mid','NASA klastoja nuotraukas','Sąmokslo nereikia: palydovai tikri, o Žemė iš kosmoso atrodo apvali dėl lankų.'],
+['bad','Horizontas visada akių lygyje','Iš 10 km aukščio horizontas matomas 3,2° žemiau – tai išmatuojama.'],
+['bad','Mėnulis šviečia savo šviesa','Jo spektras rodo atspindėtą Saulės šviesą.'],
+['bad','Šiaurinė žvaigždė matoma iš pietų','Į pietus nuo pusiaujo ji nematoma.'],
+['bad','Už ledo sienos – kitos žemės','Už Antarktidos kranto – tik begalinis ledas.'],
+['bad','Gravitacijos nėra','Ji yra: eterio srovė iš Z į Z′.']];
+const MYTH=[
+['Pradžios knyga','Šviesuliai pritvirtinti „dangaus skliaute“, kad šviestų žemei (Pr 1, 14–17). Modelyje visi šviesuliai susitelkę prie Z, o skliautas – tai kryptys aplink jį.'],
+['Absoliutas ir Didysis sprogimas','Seniausia šviesa ateina iš mažytės sferos aplink Z. Pasaulis tampa vieno taško projekcija, krintančia į plokštumą.'],
+['„Kaip viršuje, taip apačioje“','Smaragdinės lentelės posakis tinka tiesiogiai: virš žemės – Z, po ja – jo atspindys Z′, o žemė tiksliai per vidurį.'],
+['Pasaulio medis','Baltų ir daugelio kitų tautų mituose pasaulio medis jungia dangų, žemę ir požemį. Modelyje tai ašis Z – Šiaurės ašigalis – Z′: viršūnė danguje, šaknys gelmėse.'],
+['Merkatoriaus žemėlapis (1595)','Prie Šiaurės ašigalio keturios upės sukasi verpete ir prasmenga į žemę. Modelyje taip elgiasi eteris: sukasi aplink pasaulio ašį ir smenga į Z′.'],
+['Tycho Brahe (1588)','Nejudanti Žemė, aplink ją skrieja Saulė, aplink Saulę – planetos. Modelio dangus juda būtent taip.'],
+['Riemannas (1853)','Erdvę pripildanti medžiaga nuolat įteka į atomus ir ten išnyksta. Modelyje tai ir yra gravitacija.'],
+['Rahu ir Ketu','Vedų astrologijos „šešėlinės planetos“ – užtemimų mazgai. Modelyje tai vietos, kur susikerta Saulės ir Mėnulio ratai aplink Z.']];
+const COST=[
+['Nematomas eteris','Jis turi vienodai veikti atomus, šviesą, laikrodžius ir gravitaciją. Jei kokią nors medžiagą jis veiktų kitaip, tai būtų pastebėta: kad visi kūnai krenta vienodai, patikrinta 10⁻¹⁵ tikslumu (palydovas MICROSCOPE).'],
+['Kūnai keičia dydį','Antarktidos krante keliautojas 33 kartus didesnis, o Pietų ašigalyje – begalinis.'],
+['Pietų ašigalis begalybėje','Kertant jį, pereinama per begalybę: išeinama į vieną plokštumos pusę, o grįžtama iš priešingos.'],
+['Visa visata – prie Z','Ji telpa į mažesnę už atomą sritį, o šviesa ten beveik sustoja.'],
+['Ypatingas taškas Z','Rutulio pasaulyje visos vietos lygios. Čia visa fizika priklauso nuo atstumo iki Z.'],
+['Jokių naujų prognozių','Modelis visada numato tą patį, ką rutulys. Todėl jo neįmanoma paneigti, bet nėra ir kaip patvirtinti.']];
+const fact=a=>a.map(f=>`<div><h3>${f[0]}</h3><p>${f[1]}</p></div>`).join('');
+$('fails').innerHTML=FAILS.map(f=>`<li><b>${f[0]}.</b> ${f[1]}</li>`).join('');
+$('laws').innerHTML=LAWS.map(l=>`<div class="law"><h3>${l[0]}</h3><p>${l[1]}</p><code>${l[2]}</code></div>`).join('');
+$('grav').innerHTML=fact(GRAV);$('myth').innerHTML=fact(MYTH);$('cost').innerHTML=fact(COST);
+$('check').innerHTML=CHECK.map(g=>`<div class="ck"><h3>${g[0]} · ${g[1].length}</h3>${g[1].map(r=>`<div class="ckr"><span><b>${r[0]}.</b> ${r[1]}</span></div>`).join('')}</div>`).join('');
+const LC={ok:['Sutampa','#7fd1a0'],mid:['Kitaip','#ffd84d'],bad:['Nesuderinama','#ff6f6f']},lcn={ok:0,mid:0,bad:0};LORE.forEach(l=>lcn[l[0]]++);
+$('lsum').innerHTML=Object.keys(LC).map(k=>`<span>${LC[k][0]}</span><i style="width:${lcn[k]/LORE.length*100}%;background:${LC[k][1]}"></i><b>${lcn[k]}</b>`).join('');
+$('lore').innerHTML=LORE.map(l=>`<div class="lo"><b>${l[1]}</b><span class="tg" style="background:${LC[l[0]][1]}">${LC[l[0]][0].toLowerCase()}</span><p>${l[2]}</p></div>`).join('');
+
+/* 0: map */
+const LAND=[[[-298,-400,-299,-403,-301,-405,-311,-404,-322,-405,-329,-403,-331,-401,-320,-401,-309,-402,-306,-400,-303,-398,-298,-400]],[[-796,-397,-806,-398,-812,-396,-815,-395,-819,-393,-816,-391,-806,-392,-801,-393,-797,-395,-796,-397]],[[-226,-390,-220,-392,-217,-395,-217,-398,-217,-400,-224,-402,-233,-403,-242,-404,-252,-405,-264,-405,-271,-403,-270,-401,-259,-400,-255,-398,-252,-396,-250,-394,-247,-392,-243,-390,-241,-390,-233,-389,-226,-390]],[[-606,-368,-600,-368,-594,-367,-596,-369,-601,-370,-608,-370,-613,-368,-606,-368]],[[-628,-367,-620,-369,-623,-369,-630,-369,-636,-367,-633,-366,-628,-367]],[[-495,-360,-489,-360,-484,-360,-481,-363,-485,-362,-491,-362,-497,-362,-504,-363,-509,-362,-512,-359,-509,-359,-502,-359,-495,-360]],[[-342,-355,-342,-357,-343,-359,-344,-361,-350,-362,-355,-363,-362,-362,-359,-360,-365,-361,-371,-362,-375,-360,-375,-358,-370,-356,-366,-356,-360,-356,-359,-353,-359,-348,-356,-345,-351,-344,-349,-346,-347,-348,-345,-350,-344,-353,-342,-355]],[[-900,-424,-895,-421,-886,-422,-884,-422,-881,-421,-879,-421,-872,-423,-866,-421,-864,-420,-850,-419,-845,-421,-843,-421,-835,-423,-821,-424,-810,-426,-790,-427,-776,-425,-755,-426,-743,-428,-729,-427,-716,-425,-714,-423,-734,-423,-750,-421,-755,-420,-768,-418,-767,-416,-765,-414,-763,-412,-764,-410,-773,-409,-776,-407,-784,-406,-772,-406,-760,-405,-753,-407,-744,-405,-736,-403,-732,-402,-734,-400,-740,-398,-748,-397,-758,-396,-767,-396,-777,-395,-780,-393,-786,-392,-790,-390,-792,-384,-789,-385,-785,-387,-777,-386,-769,-385,-765,-387,-757,-387,-750,-386,-744,-385,-738,-383,-731,-382,-732,-379,-731,-377,-725,-376,-722,-378,-714,-377,-708,-375,-701,-375,-694,-375,-688,-374,-682,-373,-676,-372,-672,-372,-669,-372,-661,-372,-655,-372,-648,-372,-641,-372,-634,-372,-627,-373,-620,-372,-613,-372,-605,-373,-599,-372,-593,-371,-587,-370,-581,-371,-575,-370,-570,-369,-566,-370,-565,-372,-561,-374,-556,-372,-550,-374,-544,-375,-538,-376,-531,-376,-524,-375,-517,-375,-510,-376,-503,-377,-501,-374,-504,-373,-506,-371,-513,-371,-516,-369,-517,-367,-518,-363,-515,-364,-508,-364,-502,-364,-496,-365,-491,-366,-488,-368,-482,-368,-475,-367,-468,-366,-462,-366,-457,-367,-450,-367,-446,-363,-442,-365,-436,-366,-430,-365,-426,-367,-419,-368,-413,-368,-407,-369,-403,-367,-401,-366,-396,-368,-390,-367,-385,-368,-381,-370,-374,-369,-369,-368,-364,-367,-358,-366,-351,-366,-345,-365,-340,-364,-337,-362,-336,-360,-336,-358,-338,-356,-340,-354,-341,-352,-343,-349,-342,-347,-340,-345,-338,-343,-337,-341,-338,-339,-339,-337,-336,-334,-334,-333,-330,-331,-327,-329,-323,-328,-321,-326,-318,-324,-315,-323,-310,-323,-307,-321,-304,-320,-299,-320,-296,-319,-293,-317,-289,-316,-286,-318,-288,-319,-293,-321,-295,-322,-299,-321,-303,-322,-306,-323,-310,-324,-313,-325,-313,-327,-313,-329,-311,-331,-314,-332,-319,-333,-321,-334,-324,-336,-328,-338,-328,-340,-327,-342,-324,-343,-320,-345,-316,-346,-314,-348,-313,-350,-311,-352,-309,-354,-307,-360,-305,-362,-305,-364,-303,-366,-304,-368,-307,-371,-310,-372,-316,-373,-319,-375,-322,-376,-329,-378,-336,-379,-342,-380,-349,-381,-353,-383,-361,-383,-370,-383,-378,-384,-386,-384,-385,-386,-377,-386,-371,-388,-368,-390,-374,-391,-382,-391,-390,-392,-390,-394,-390,-396,-384,-398,-377,-401,-366,-402,-357,-403,-350,-405,-341,-407,-329,-407,-316,-409,-308,-410,-298,-412,-294,-414,-291,-416,-285,-414,-277,-413,-268,-411,-258,-410,-249,-409,-236,-409,-224,-409,-214,-410,-211,-408,-204,-407,-191,-407,-181,-406,-172,-405,-162,-404,-150,-403,-143,-402,-146,-400,-148,-398,-148,-396,-158,-396,-168,-397,-178,-397,-180,-395,-179,-392,-177,-391,-169,-389,-161,-388,-155,-387,-149,-385,-144,-383,-138,-382,-131,-382,-127,-381,-120,-381,-112,-381,-106,-380,-100,-378,-95,-377,-88,-376,-83,-374,-79,-372,-77,-371,-82,-369,-81,-367,-77,-366,-72,-365,-67,-364,-61,-362,-58,-360,-55,-358,-51,-356,-46,-357,-43,-358,-37,-358,-34,-355,-29,-355,-28,-357,-22,-357,-15,-356,-9,-356,-3,-356,-1,-358,4,-357,9,-356,15,-355,21,-354,26,-353,31,-352,36,-351,39,-349,42,-351,48,-350,51,-352,54,-354,60,-353,62,-351,67,-350,74,-350,76,-352,80,-350,85,-350,91,-349,96,-349,102,-350,107,-350,110,-352,113,-353,118,-353,124,-352,130,-352,135,-352,140,-352,146,-351,150,-350,155,-349,160,-348,164,-347,167,-344,169,-343,175,-343,177,-345,181,-346,186,-346,190,-348,193,-349,198,-348,200,-346,205,-345,210,-343,215,-342,221,-341,224,-340,229,-339,233,-338,237,-339,242,-337,245,-335,250,-336,254,-334,259,-331,263,-330,268,-329,273,-329,277,-329,282,-330,286,-331,286,-333,291,-335,294,-336,300,-337,303,-338,307,-340,312,-340,316,-339,320,-337,325,-338,330,-339,335,-339,339,-340,344,-340,349,-345,348,-348,343,-350,339,-352,345,-353,345,-355,342,-357,340,-359,344,-361,349,-361,355,-360,358,-358,360,-357,362,-355,365,-354,367,-352,369,-349,372,-349,378,-349,383,-348,388,-347,391,-345,392,-343,396,-342,400,-340,405,-339,407,-338,410,-337,414,-336,419,-337,423,-336,428,-335,434,-336,437,-334,440,-331,442,-332,444,-335,448,-336,453,-336,458,-336,463,-336,468,-336,471,-336,475,-336,479,-337,483,-336,489,-336,493,-336,499,-336,502,-335,504,-333,508,-332,514,-328,517,-329,521,-330,525,-332,531,-335,536,-335,540,-335,546,-334,551,-333,555,-332,559,-331,564,-330,568,-329,572,-330,574,-332,578,-333,584,-333,587,-335,593,-336,599,-336,604,-336,608,-334,612,-333,616,-332,621,-333,626,-334,631,-333,635,-333,639,-333,644,-334,649,-333,654,-332,659,-332,665,-332,669,-331,674,-331,675,-329,675,-327,678,-328,679,-330,681,-332,683,-334,687,-335,693,-334,700,-334,704,-334,711,-334,715,-334,722,-334,727,-335,731,-336,730,-338,733,-339,739,-341,744,-342,751,-343,757,-344,763,-344,768,-344,771,-343,776,-344,780,-346,784,-347,790,-347,796,-348,798,-350,804,-351,808,-353,813,-354,819,-354,825,-354,831,-354,837,-354,842,-355,847,-356,853,-357,856,-358,855,-360,853,-362,851,-364,849,-366,846,-368,840,-369,837,-371,830,-372,828,-374,825,-376,821,-377,819,-379,818,-381,817,-383,817,-385,820,-387,821,-389,824,-391,833,-392,835,-394,826,-395,818,-396,809,-396,805,-399,804,-401,802,-403,799,-405,806,-406,808,-408,812,-410,819,-412,825,-414,833,-415,844,-417,847,-419,861,-420,866,-422,880,-421,891,-422,-900,-424]],[[-339,-269,-332,-272,-325,-273,-328,-276,-332,-276,-335,-274,-336,-277,-341,-278,-346,-277,-350,-276,-355,-275,-361,-272,-366,-270,-373,-264,-369,-265,-362,-269,-356,-270,-353,-268,-351,-265,-347,-263,-343,-263,-341,-266,-339,-269]],[[-293,-255,-289,-258,-290,-260,-297,-261,-299,-259,-303,-261,-306,-259,-300,-256,-296,-258,-293,-255]],[[351,-249,344,-249,344,-246,344,-244,348,-245,353,-245,351,-249]],[[727,-204,732,-206,735,-205,738,-204,741,-204,742,-210,740,-212,740,-216,738,-215,734,-218,730,-218,727,-213,726,-210,724,-206,724,-204,727,-204]],[[865,-205,866,-207,870,-205,871,-207,871,-209,869,-211,866,-215,864,-217,865,-219,862,-219,857,-221,856,-224,853,-230,849,-232,847,-233,842,-233,839,-231,833,-231,833,-229,835,-226,842,-221,845,-220,848,-218,853,-215,856,-213,858,-209,860,-208,860,-205,864,-202,865,-205]],[[873,-181,877,-186,877,-183,879,-184,880,-188,884,-189,887,-190,890,-188,893,-188,891,-193,890,-196,886,-196,885,-199,883,-203,880,-206,876,-208,873,-206,876,-202,874,-200,869,-198,869,-196,873,-194,874,-190,873,-187,871,-184,869,-181,865,-176,863,-173,865,-172,868,-175,872,-176,873,-181]],[[836,-111,834,-112,831,-111,827,-108,824,-106,821,-102,825,-102,827,-104,829,-105,833,-108,836,-111]],[[892,-87,894,-88,893,-91,890,-91,887,-91,886,-89,888,-87,891,-88]],[[-900,-83,897,-84,894,-85,893,-83,895,-82,897,-82,-900,-80,-900,-83]],[[839,-82,836,-81,836,-79,839,-82]],[[836,-75,836,-79,834,-78,833,-73,836,-75]],[[250,-68,251,-74,252,-76,252,-79,249,-77,248,-79,249,-82,249,-84,247,-86,247,-90,245,-96,243,-102,240,-112,238,-119,235,-125,231,-126,227,-128,224,-127,220,-125,219,-122,218,-118,217,-114,216,-110,217,-107,219,-106,219,-104,222,-100,222,-97,221,-95,220,-92,220,-87,222,-84,222,-81,225,-81,228,-80,232,-79,234,-76,239,-73,240,-70,239,-68,241,-69,244,-65,244,-62,246,-60,248,-62,249,-64,250,-68]],[[718,-69,720,-73,723,-71,724,-73,727,-75,726,-77,727,-81,728,-84,731,-89,730,-91,732,-95,737,-97,741,-100,744,-102,746,-106,748,-112,750,-111,752,-113,754,-112,755,-117,758,-120,760,-122,764,-126,766,-130,766,-133,765,-136,768,-141,768,-145,767,-147,765,-152,765,-155,764,-158,762,-163,759,-165,757,-169,755,-172,754,-176,752,-178,750,-182,750,-186,747,-189,742,-189,737,-191,735,-193,732,-195,727,-193,724,-192,725,-189,722,-190,718,-194,714,-193,711,-192,708,-192,703,-190,700,-187,699,-183,698,-181,695,-179,691,-178,692,-176,691,-172,689,-175,684,-176,687,-174,688,-171,689,-168,689,-164,685,-169,682,-170,680,-174,676,-172,676,-170,673,-166,670,-164,665,-160,661,-160,657,-157,648,-158,641,-160,636,-161,631,-161,625,-164,621,-165,620,-167,618,-169,614,-170,611,-170,606,-169,603,-170,599,-170,596,-173,593,-174,590,-175,586,-175,583,-175,578,-172,575,-171,575,-168,578,-167,578,-165,579,-161,578,-158,576,-153,575,-150,575,-147,573,-144,571,-141,570,-137,567,-133,567,-131,569,-133,567,-128,570,-130,569,-125,568,-123,568,-119,569,-115,569,-112,571,-109,571,-113,573,-109,577,-107,580,-105,584,-104,586,-103,591,-102,594,-101,596,-100,599,-100,604,-98,607,-96,608,-94,611,-91,611,-89,612,-86,615,-82,617,-86,619,-85,618,-83,619,-81,621,-82,622,-78,625,-75,626,-73,628,-73,628,-71,631,-72,631,-70,633,-70,635,-69,639,-71,642,-74,645,-74,648,-75,647,-72,649,-68,652,-67,653,-63,656,-61,659,-62,663,-61,663,-58,659,-56,662,-56,665,-57,668,-59,672,-60,676,-61,679,-60,681,-60,685,-62,683,-64,682,-66,680,-67,680,-69,679,-71,677,-74,681,-78,685,-79,688,-81,692,-84,696,-85,696,-87,701,-89,704,-87,705,-84,706,-82,707,-79,709,-75,708,-73,708,-71,708,-68,708,-65,708,-62,710,-59,711,-57,711,-55,713,-53,714,-56,714,-59,716,-60,716,-62,718,-64,718,-67,718,-69]],[[811,-52,812,-54,809,-54,807,-51,810,-52]],[[604,-51,601,-51,595,-48,600,-47,602,-48,604,-50]],[[804,-49,802,-49,799,-49,799,-46,802,-47,804,-49]],[[808,-48,804,-45,803,-42,805,-42,806,-46,808,-48]],[[622,-51,618,-52,618,-49,620,-46,625,-44,630,-42,633,-42,635,-41,637,-42,635,-43,630,-46,625,-47,622,-51]],[[589,-40,591,-42,594,-41,596,-44,590,-45,586,-45,584,-45,585,-42,588,-42,589,-40]],[[615,-40,614,-43,606,-45,600,-44,600,-42,604,-41,607,-43,610,-42,615,-40]],[[799,-42,796,-41,793,-39,791,-37,794,-38,798,-40,799,-42]],[[788,-37,785,-36,782,-34,786,-35,788,-37]],[[543,-34,553,-34,554,-32,563,-35,565,-38,572,-39,579,-42,573,-44,567,-42,563,-42,558,-42,553,-41,547,-39,543,-38,541,-39,532,-37,531,-35,527,-34,530,-29,536,-30,540,-32,542,-32,543,-34]],[[674,-31,671,-34,671,-31,671,-29,672,-27,674,-29,674,-31]],[[779,-34,776,-33,774,-30,773,-26,775,-28,778,-31,780,-33]],[[760,-27,757,-28,754,-30,751,-32,749,-32,744,-30,742,-29,742,-27,746,-28,749,-28,750,-25,751,-28,754,-27,758,-24,758,-21,761,-21,762,-24,760,-27]],[[636,-17,634,-19,631,-18,630,-16,635,-16]],[[652,-15,654,-19,650,-17,646,-17,643,-17,640,-17,641,-14,647,-14,652,-15]],[[766,-22,764,-24,763,-21,762,-19,760,-17,757,-15,753,-14,755,-12,757,-14,759,-15,761,-16,763,-18,765,-20,766,-22]],[[671,-6,672,-14,677,-17,681,-12,687,-9,692,-9,696,-10,700,-12,705,-13,714,-16,723,-19,726,-22,729,-24,730,-27,738,-30,739,-33,735,-34,736,-37,740,-40,744,-46,747,-45,746,-48,750,-48,754,-51,753,-53,750,-53,745,-51,740,-51,736,-47,733,-45,730,-40,724,-38,719,-40,716,-41,717,-45,713,-47,710,-46,705,-46,701,-41,696,-40,694,-42,688,-42,690,-38,693,-37,692,-31,690,-27,680,-23,676,-22,668,-18,667,-20,665,-21,664,-19,664,-17,660,-14,665,-12,669,-12,661,-11,659,-8,655,-7,653,-5,659,-3,662,-2,670,-4,671,-6]],[[626,7,622,2,618,1,614,2,605,2,601,1,600,-3,605,-7,607,-5,617,-3,616,-5,614,-5,612,-8,608,-10,612,-16,611,-18,616,-23,616,-27,613,-28,611,-26,614,-22,609,-24,607,-23,608,-21,604,-18,605,-13,602,-15,602,-20,602,-28,599,-28,597,-27,598,-22,597,-17,595,-17,594,-14,596,-11,597,-7,599,1,600,3,604,7,608,5,615,4,620,5,625,8]],[[643,6,643,1,641,2,640,-1,642,-4,640,-4,638,-1,637,5,638,9,640,11,640,8,643,8,643,6]],[[529,-29,524,-29,519,-25,513,-21,511,-18,507,-14,505,-10,501,-3,496,1,495,5,493,9,488,12,486,17,482,19,477,25,476,27,480,27,487,26,492,21,496,18,498,16,503,10,508,10,512,7,515,3,519,1,517,-4,520,-5,522,-5,523,-9,524,-12,528,-12,531,-15,529,-22,529,-29]],[[589,9,595,5,589,4,587,1,588,-4,583,-7,583,-12,581,-20,580,-18,574,-21,572,-17,569,-17,566,-16,560,-17,559,-15,555,-15,551,-15,550,-8,548,-7,545,-2,545,2,545,7,548,10,552,8,556,9,557,13,559,14,565,16,569,19,571,23,573,25,577,27,581,31,584,35,586,35,588,32,588,30,592,29,596,27,596,25,592,25,593,22,589,21,587,16,590,11,589,9]],[[632,42,632,39,633,36,631,31,629,36,627,34,628,30,627,28,621,31,620,34,621,37,618,39,616,37,614,37,610,34,610,36,612,40,615,42,617,43,619,41,623,43,624,45,627,45,627,49,631,46,632,44,632,42]],[[406,31,402,30,399,34,398,41,401,49,404,46,407,43,409,38,408,32,406,31]],[[-305,51,-309,50,-308,52,-308,54,-306,54,-304,54,-305,51]],[[620,51,618,50,617,47,615,45,612,49,614,51,615,54,617,55,617,51,620,56,620,51]],[[593,47,586,42,588,45,592,48,595,52,598,57,598,53,595,50,593,47]],[[609,59,612,58,616,58,616,56,613,54,610,52,610,55,610,57,609,59]],[[628,61,629,55,625,57,625,55,626,52,624,51,624,54,622,54,622,57,624,57,624,59,621,63,626,63,628,61]],[[608,65,606,61,604,64,602,67,606,67,608,65]],[[607,93,610,91,612,91,611,89,613,85,611,81,608,80,608,76,609,72,611,71,614,72,620,69,619,66,621,65,620,63,616,65,615,68,613,66,610,69,606,68,603,69,603,71,605,73,603,74,603,72,600,75,600,77,599,82,601,80,602,88,604,93,607,93]],[[-328,91,-333,90,-336,90,-336,92,-331,93,-329,92]],[[-385,89,-389,89,-392,91,-389,93,-384,92,-382,91,-381,89,-385,89]],[[-363,99,-359,99,-354,99,-351,98,-349,96,-346,97,-346,95,-344,95,-342,93,-343,91,-346,92,-348,92,-350,92,-353,91,-355,91,-357,88,-359,90,-362,91,-364,91,-367,91,-370,90,-372,92,-367,93,-363,92,-364,96,-367,98,-366,100,-363,99]],[[552,93,547,91,543,93,543,97,546,99,551,101,554,100,555,98,553,96,552,93]],[[-778,95,-780,95,-780,97,-780,99,-780,101,-777,100,-775,99,-774,97,-776,96,-778,95]],[[-780,103,-782,103,-784,104,-781,105,-780,103]],[[-784,106,-787,105,-784,106]],[[-788,107,-791,107,-790,109,-788,107]],[[-797,110,-799,110,-797,111]],[[-398,114,-396,112,-392,113,-390,111,-386,108,-383,106,-381,106,-378,105,-375,103,-371,101,-375,100,-378,99,-382,100,-389,99,-385,102,-387,103,-391,104,-394,108,-396,108,-401,109,-403,110,-409,111,-411,112,-409,113,-414,113,-417,111,-420,111,-423,109,-425,109,-422,111,-421,113,-419,114,-416,115,-413,115,-411,116,-407,116,-403,116,-398,114]],[[-388,119,-390,121,-392,123,-391,126,-389,126,-388,122,-388,119]],[[606,114,604,110,601,114,601,118,603,123,607,126,610,125,609,122,606,114]],[[-389,133,-395,132,-395,134,-393,134,-389,134]],[[-385,133,-386,129,-387,133,-389,135,-385,133]],[[673,171,674,169,671,166,669,168,666,166,665,164,662,165,662,167,665,170,667,170,670,172,673,171]],[[173,178,169,176,165,173,162,174,161,176,164,176,168,177,173,178]],[[119,179,121,177,125,177,129,177,131,177,131,175,124,175,118,176,119,179]],[[78,191,76,187,76,183,72,185,69,186,62,188,63,191,69,190,74,191,78,191]],[[46,206,49,203,48,196,46,196,44,195,42,196,42,202,41,205,44,204,46,206]],[[705,186,703,182,704,179,701,176,695,173,686,173,679,167,676,169,675,173,667,172,661,170,655,169,660,166,657,157,653,155,651,157,652,162,649,163,647,166,652,168,654,171,659,174,663,177,673,179,678,178,684,187,687,184,694,189,697,191,700,197,699,203,702,206,707,207,710,200,709,196,705,191,705,186]],[[48,211,46,207,44,208,43,211,44,213,47,215,48,211]],[[720,221,723,220,727,222,728,216,720,215,716,210,708,213,705,208,700,208,699,213,702,217,707,217,708,224,710,228,716,223,720,221]],[[-318,233,-315,232,-310,232,-313,230,-321,232,-322,234,-320,235,-318,233]],[[-309,246,-311,245,-318,247,-323,249,-321,250,-314,249,-309,246]],[[-618,243,-620,242,-628,244,-630,246,-634,248,-640,250,-642,253,-637,253,-633,252,-629,251,-627,250,-625,247,-620,245,-618,243]],[[-281,253,-284,249,-281,251,-277,250,-279,248,-275,247,-272,248,-267,246,-269,243,-265,243,-265,241,-263,238,-265,233,-268,233,-271,234,-270,238,-277,234,-280,235,-276,237,-281,238,-287,238,-296,238,-294,241,-296,243,-292,246,-287,254,-284,256,-279,258,-277,258,-281,253]],[[-664,270,-659,271,-660,265,-656,261,-658,261,-661,263,-663,265,-665,267,-666,269,-666,271,-664,270]],[[718,254,723,245,716,247,713,239,718,234,718,231,714,234,710,230,710,234,710,239,710,244,711,248,711,255,708,260,708,267,713,269,711,271,713,272,715,269,716,264,716,259,718,254]],[[-34,261,-43,258,-50,259,-46,264,-48,269,-42,273,-38,276,-34,276,-28,273,-31,269,-30,266,-34,261]],[[63,278,60,274,55,277,55,279,62,281,63,278]],[[-765,286,-770,284,-773,285,-773,287,-769,289,-766,290,-763,290,-761,288,-765,286]],[[-15,293,-20,288,-15,288,-10,288,-11,284,-16,280,-10,280,-6,273,-2,272,1,267,2,265,8,264,8,260,5,259,7,256,3,254,-4,254,-12,252,-15,253,-18,251,-23,252,-26,250,-29,251,-22,256,-17,257,-25,258,-26,260,-21,262,-24,264,-23,267,-15,267,-15,270,-18,273,-24,274,-24,278,-28,277,-28,281,-31,284,-29,289,-25,293,-21,293,-15,293]],[[-828,300,-831,299,-834,300,-837,301,-832,302,-828,301]],[[-396,311,-398,308,-400,309,-402,310,-400,312,-398,312,-396,311]],[[-409,314,-415,311,-419,311,-416,315,-409,315]],[[-859,319,-856,318,-852,318,-848,317,-843,316,-848,315,-851,316,-853,317,-858,317,-859,319]],[[-426,328,-425,326,-422,327,-419,326,-414,324,-408,322,-408,320,-404,320,-401,319,-405,317,-413,318,-416,321,-420,318,-428,315,-429,318,-436,318,-432,320,-431,324,-429,329,-426,328]],[[-73,332,-74,329,-68,326,-75,322,-89,318,-93,317,-100,318,-114,320,-109,322,-120,324,-111,325,-111,327,-122,328,-118,331,-111,332,-103,329,-95,331,-89,330,-81,333,-73,332]],[[-379,336,-385,335,-386,338,-384,341,-379,341,-376,340,-376,338,-379,336]],[[-900,345,-888,341,-875,336,-875,333,-872,332,-873,335,-859,335,-849,330,-854,328,-863,327,-863,322,-865,321,-869,321,-873,323,-880,325,-881,327,-886,328,-892,327,-895,329,-893,331,-899,329,-897,327,-900,325,900,325,894,323,887,323,892,320,895,316,897,315,897,313,887,313,873,309,868,308,861,305,853,302,852,299,845,303,831,299,829,301,824,299,818,299,816,296,810,291,810,289,816,288,815,281,811,281,809,276,811,274,802,272,800,266,793,265,791,260,784,255,782,258,780,266,777,277,780,284,784,287,784,289,792,290,801,297,809,302,818,306,822,313,816,312,813,308,801,303,797,309,784,307,771,299,775,296,764,294,756,294,757,298,749,298,743,296,727,297,711,295,695,285,676,274,684,273,686,270,691,269,694,271,700,271,707,265,707,261,703,256,703,250,700,242,693,235,691,232,684,226,678,220,674,217,668,214,665,214,661,216,655,213,654,211,652,211,650,210,648,208,649,204,646,203,643,201,640,200,638,199,638,197,639,195,642,193,646,187,647,184,647,178,645,175,641,174,637,172,632,172,632,175,633,178,631,184,634,184,631,189,628,190,626,188,625,190,625,193,627,197,624,198,621,200,614,198,611,196,605,194,608,197,607,199,611,202,608,205,604,203,598,199,595,196,590,196,588,194,590,190,594,189,595,187,599,186,604,189,609,187,612,187,613,185,606,183,603,181,598,178,596,175,601,172,603,167,606,162,610,158,609,155,606,153,608,151,610,149,610,145,608,141,606,141,602,135,598,129,593,123,586,118,579,114,574,113,571,111,569,113,566,110,559,108,554,107,552,102,549,101,548,105,549,107,543,109,540,108,534,103,529,99,528,95,532,90,537,83,541,80,544,76,547,67,546,58,542,55,536,52,532,48,526,43,524,46,525,50,522,52,517,53,515,56,513,61,508,63,504,63,505,67,500,67,500,62,497,54,496,50,496,46,499,46,501,41,502,37,505,34,508,34,511,31,515,28,517,24,517,21,517,19,517,17,518,14,521,8,521,6,518,6,513,10,507,14,506,16,503,20,503,24,501,27,502,30,500,32,498,34,498,37,495,40,493,42,492,39,491,42,491,45,493,50,492,53,494,57,492,60,493,66,491,68,489,74,488,81,486,85,483,82,477,79,474,79,471,80,473,86,472,91,468,97,468,99,465,99,462,103,460,106,460,109,459,111,457,114,452,114,453,112,451,109,449,110,447,110,445,110,444,108,441,109,435,107,435,104,432,101,425,97,420,92,416,88,411,85,411,83,408,82,404,80,402,79,400,76,401,69,401,65,399,60,399,52,397,52,394,48,396,46,391,45,390,41,388,40,383,45,381,51,379,57,377,59,374,64,373,70,372,73,368,80,366,90,364,96,364,102,363,107,356,104,352,104,346,110,348,112,347,114,341,118,337,120,336,123,332,127,323,126,315,126,307,125,298,127,293,128,287,129,285,135,282,136,279,135,274,132,267,134,262,138,258,139,254,144,251,151,248,150,245,152,243,150,240,150,241,148,242,143,244,138,247,137,251,133,251,131,251,128,253,127,253,125,254,127,255,130,258,129,258,126,257,123,258,121,263,121,267,121,270,121,273,124,277,127,280,130,282,132,282,129,282,125,284,121,287,119,291,119,294,118,296,115,297,113,299,113,297,109,296,107,294,106,292,102,290,102,288,99,289,95,286,95,283,93,283,90,281,89,278,89,276,88,276,86,274,85,271,85,268,84,266,83,262,82,261,80,261,78,256,76,248,74,243,70,241,70,237,68,234,67,229,67,227,65,225,63,222,64,217,63,216,66,216,69,214,74,213,76,214,79,214,82,213,84,211,87,209,89,206,93,205,97,201,101,199,102,196,106,195,110,195,113,192,118,190,120,187,121,186,124,185,128,183,129,181,133,178,137,176,140,173,140,174,143,174,145,175,147,173,145,172,142,171,139,168,140,166,142,162,149,164,144,167,138,171,131,172,128,174,125,178,120,178,116,183,111,186,105,186,99,187,93,189,92,192,90,195,84,196,80,199,77,206,72,209,70,211,67,213,65,215,63,217,62,216,60,214,59,216,57,218,54,221,52,223,52,228,53,233,54,238,56,240,56,242,57,245,57,249,58,251,58,254,60,256,60,255,56,255,53,254,51,253,46,250,40,247,34,243,27,239,21,233,14,228,10,220,5,216,1,210,-5,209,-7,204,-10,203,-12,201,-13,201,-16,199,-18,198,-22,196,-23,194,-30,194,-32,197,-34,196,-39,196,-42,198,-46,200,-50,202,-52,202,-54,202,-59,203,-63,203,-71,204,-73,202,-77,200,-81,197,-84,193,-86,187,-88,181,-93,179,-94,176,-98,174,-99,174,-102,176,-106,177,-109,177,-111,178,-115,177,-118,177,-121,175,-122,171,-124,165,-127,163,-129,163,-131,165,-131,164,-134,163,-137,162,-142,161,-144,158,-146,155,-150,153,-152,150,-156,145,-161,141,-164,137,-166,132,-168,130,-168,129,-170,126,-169,123,-170,118,-169,115,-170,113,-169,108,-171,103,-172,100,-174,98,-174,96,-172,94,-172,92,-170,91,-166,90,-163,91,-158,88,-154,85,-149,82,-143,78,-139,76,-135,75,-131,74,-127,72,-119,72,-113,71,-111,69,-108,67,-104,64,-98,63,-95,59,-90,59,-87,58,-83,59,-79,61,-74,61,-72,63,-68,64,-66,67,-62,68,-60,69,-56,68,-54,67,-52,66,-49,64,-46,66,-43,65,-38,64,-35,61,-31,61,-29,60,-25,55,-20,50,-15,47,-11,44,-6,44,-4,45,-2,46,1,47,5,48,11,49,15,47,19,45,20,44,22,42,22,43,24,37,22,35,22,33,21,29,21,27,24,25,28,22,31,18,31,13,31,9,31,5,30,-3,27,-5,25,-10,24,-14,25,-17,25,-20,26,-23,26,-29,25,-33,24,-38,22,-40,22,-45,24,-50,28,-54,31,-57,34,-59,34,-62,36,-65,39,-66,41,-66,45,-68,47,-70,49,-72,50,-73,53,-76,55,-78,57,-80,58,-82,59,-83,61,-84,66,-84,68,-86,72,-88,74,-86,75,-84,78,-82,81,-83,83,-81,86,-81,91,-81,95,-82,98,-81,100,-83,103,-85,105,-85,107,-85,109,-83,111,-81,113,-82,115,-80,119,-77,122,-75,123,-74,126,-74,128,-72,131,-69,133,-66,138,-63,140,-58,141,-54,144,-52,145,-48,150,-49,156,-47,160,-47,163,-43,166,-38,168,-35,171,-31,176,-30,179,-26,179,-23,177,-18,177,-13,176,-11,176,-6,179,-1,179,3,182,7,183,16,184,24,184,27,184,31,186,37,186,39,184,42,185,48,187,51,186,51,184,55,185,53,182,53,180,55,178,54,174,51,172,52,169,54,169,56,166,63,164,65,164,70,164,76,161,79,157,83,156,90,154,95,151,98,153,100,155,99,159,101,161,104,164,108,164,114,163,116,161,118,161,120,160,125,160,126,158,132,158,137,157,142,155,145,154,148,156,150,157,155,158,158,157,160,155,165,155,169,155,171,156,173,158,174,160,175,164,177,170,180,173,180,177,181,179,179,181,181,183,178,183,174,184,170,181,163,181,159,183,153,183,152,181,148,181,144,183,138,183,135,188,132,191,134,195,131,197,136,202,144,202,146,206,156,205,162,209,168,210,176,210,185,207,192,205,198,206,202,205,208,208,209,210,207,213,204,215,202,216,200,217,193,221,188,223,183,226,187,227,191,231,188,233,196,235,191,236,187,235,184,233,179,233,175,231,175,228,178,227,183,227,176,225,169,222,167,223,168,225,162,227,168,229,166,230,159,232,158,234,154,233,152,230,148,226,146,224,144,225,143,219,140,216,138,213,140,210,141,208,145,207,144,205,138,205,136,203,132,201,130,203,127,204,125,205,119,203,122,201,119,200,117,200,114,202,114,198,117,196,115,195,118,193,120,191,120,188,116,190,117,187,114,187,116,182,112,182,108,184,106,188,106,192,104,194,101,197,100,200,97,201,97,204,97,207,98,209,96,210,94,211,92,212,88,214,85,216,80,218,76,221,75,224,71,226,70,224,68,226,70,228,66,229,62,227,62,224,63,220,68,218,70,214,76,210,80,210,79,208,84,206,88,204,92,202,91,199,89,201,84,202,82,199,86,197,85,195,83,194,81,190,78,190,79,194,81,195,79,198,77,200,75,201,74,203,70,204,68,206,64,206,61,209,56,212,53,215,51,220,49,220,44,222,42,221,39,219,37,218,33,216,23,217,16,215,15,212,15,209,10,206,4,205,4,203,1,201,-1,197,1,194,-2,191,-3,188,-7,187,-11,183,-17,183,-22,183,-25,182,-27,180,-29,180,-31,182,-33,185,-37,185,-39,184,-42,185,-44,184,-44,188,-44,191,-46,192,-48,194,-47,197,-45,199,-45,201,-44,204,-44,206,-45,208,-45,213,-47,215,-40,219,-34,218,-27,218,-22,217,-18,217,-10,217,-7,220,-6,230,-11,235,-15,238,-22,240,-23,243,-16,245,-8,243,-10,249,-5,247,7,251,8,255,13,256,17,257,19,258,24,265,30,268,35,267,40,269,44,270,43,272,43,275,41,278,40,283,43,286,47,286,49,287,53,289,53,286,51,284,55,282,53,280,48,277,50,275,50,273,55,272,55,270,60,271,63,272,68,270,71,269,74,270,82,273,88,274,93,273,98,272,99,274,106,276,105,280,105,284,108,287,113,289,117,285,121,285,122,289,122,292,120,291,117,293,117,296,123,297,129,298,135,297,140,297,146,300,140,303,131,302,122,300,114,299,111,302,107,304,108,309,105,313,108,316,112,319,124,325,127,326,126,328,120,330,111,329,106,325,107,322,99,318,89,314,86,307,89,303,94,300,89,295,84,294,82,285,79,281,73,281,70,277,65,277,63,282,59,287,55,294,52,297,42,292,35,290,28,293,27,298,25,310,30,313,43,317,53,322,62,329,74,339,82,343,96,349,107,351,115,351,123,355,132,355,141,356,156,352,150,351,156,348,161,350,169,347,183,345,201,340,205,337,206,334,200,331,192,330,170,334,166,333,174,330,175,322,181,321,185,319,186,322,183,324,186,326,198,323,202,324,199,327,210,332,215,332,220,330,223,334,218,337,221,340,217,343,231,341,234,338,228,338,228,335,232,333,239,334,241,338,251,340,269,344,272,344,267,341,274,340,277,342,287,342,294,344,300,341,305,345,300,348,303,349,318,348,324,346,343,340,346,343,341,346,335,347,336,350,334,354,343,360,346,364,350,365,363,364,364,361,359,357,362,355,364,352,363,345,368,342,366,339,356,332,362,331,364,333,370,334,371,336,375,339,372,342,375,345,369,345,368,348,372,353,366,357,374,361,373,364,376,364,378,361,376,357,382,356,380,359,388,361,398,362,407,359,403,363,403,368,411,369,423,369,434,370,430,372,436,376,442,376,451,378,465,379,479,381,483,380,495,382,504,382,505,384,510,386,522,388,530,387,524,386,535,385,536,382,541,384,555,384,567,381,571,379,569,377,564,375,551,372,547,371,553,370,561,369,565,370,568,367,570,368,578,369,594,368,595,366,616,365,616,369,627,368,635,368,643,365,645,362,642,360,649,356,656,354,661,359,669,357,678,358,687,357,691,358,699,357,696,362,702,364,748,361,752,358,765,354,785,355,795,354,799,352,799,349,805,347,811,348,820,348,830,347,839,348,848,343,854,345,850,348,852,350,868,349,879,349,893,347,-900,345],[246,206,248,203,250,203,252,201,248,201,247,197,246,195,244,194,244,192,246,188,251,187,254,184,261,184,269,185,269,190,269,195,266,196,267,200,263,200,265,204,269,203,274,205,270,208,269,211,265,209,264,206,263,209,263,212,263,214,257,216,254,220,252,221,252,223,256,223,257,226,261,227,265,226,266,231,265,234,260,234,256,235,250,233,246,232,243,229,238,228,233,223,238,218,237,215,243,209,246,206]],[[-478,346,-481,344,-488,345,-492,345,-499,347,-495,349,-491,351,-486,349,-483,348,-481,347,-478,346]],[[-900,358,900,354,895,354,-900,358]],[[-900,358,-895,358,-888,356,-893,354,-900,354,-900,358]],[[-453,347,-453,342,-446,346,-440,343,-442,339,-437,336,-432,340,-428,344,-428,349,-421,349,-413,348,-406,346,-406,343,-410,341,-406,338,-407,336,-417,332,-424,331,-429,333,-430,330,-435,326,-437,324,-442,320,-450,320,-454,318,-454,315,-460,314,-466,310,-471,304,-473,301,-473,295,-466,294,-464,289,-461,285,-454,286,-445,284,-440,282,-437,280,-430,279,-425,277,-417,276,-411,276,-412,271,-411,266,-407,261,-400,256,-396,258,-393,263,-396,271,-399,273,-391,276,-385,279,-383,283,-383,286,-387,290,-393,294,-387,299,-389,304,-391,312,-387,313,-378,311,-373,311,-369,312,-365,311,-358,308,-357,306,-348,305,-348,301,-346,295,-342,294,-338,291,-331,294,-326,299,-323,302,-319,297,-313,291,-307,285,-309,282,-302,279,-298,276,-290,275,-287,273,-285,269,-281,268,-279,266,-278,261,-282,259,-286,257,-294,255,-300,251,-309,250,-319,251,-327,251,-332,251,-336,248,-343,245,-350,239,-356,234,-351,235,-343,241,-333,246,-325,246,-321,244,-326,240,-324,235,-322,231,-316,229,-308,229,-303,235,-302,231,-299,230,-305,226,-316,223,-321,221,-327,218,-331,218,-331,222,-322,226,-330,226,-336,226,-335,224,-340,222,-345,220,-351,218,-353,215,-354,212,-352,209,-350,209,-351,211,-349,210,-350,208,-353,207,-356,207,-359,207,-361,206,-364,206,-369,205,-361,206,-367,203,-370,203,-371,199,-375,195,-378,197,-377,195,-375,194,-375,192,-377,190,-380,186,-379,190,-381,192,-382,196,-383,194,-382,190,-385,191,-382,190,-381,185,-379,183,-379,178,-382,174,-387,173,-390,170,-393,169,-395,167,-402,163,-404,160,-407,157,-407,154,-407,150,-405,146,-403,142,-403,140,-400,134,-400,131,-401,129,-402,126,-406,126,-407,128,-409,129,-411,134,-414,137,-414,139,-413,143,-415,146,-419,150,-426,148,-429,151,-432,152,-438,151,-442,152,-446,152,-448,151,-447,149,-447,147,-449,147,-451,146,-454,146,-458,148,-462,148,-466,149,-469,149,-473,147,-478,144,-483,142,-486,139,-487,137,-487,133,-487,131,-486,129,-488,125,-489,121,-489,115,-489,112,-488,109,-487,107,-486,103,-483,99,-481,97,-479,94,-474,93,-472,91,-468,92,-464,93,-460,94,-457,94,-454,96,-453,99,-452,104,-448,106,-443,107,-438,107,-435,108,-434,104,-437,101,-438,98,-438,95,-439,91,-440,93,-441,90,-441,88,-442,86,-442,83,-443,81,-445,79,-443,79,-441,79,-438,79,-435,79,-432,79,-430,80,-428,80,-426,80,-423,79,-420,78,-417,76,-416,73,-417,70,-418,68,-418,66,-417,64,-417,62,-419,59,-419,57,-418,55,-417,52,-415,50,-413,48,-411,46,-409,45,-407,44,-405,44,-403,46,-400,47,-398,48,-395,48,-393,47,-390,46,-387,43,-384,43,-380,47,-378,47,-378,49,-377,53,-375,55,-371,56,-367,56,-363,59,-361,60,-359,62,-357,62,-357,59,-360,57,-358,55,-358,52,-360,49,-358,45,-356,46,-355,49,-357,51,-357,55,-351,57,-351,59,-350,61,-348,57,-344,57,-341,54,-336,53,-331,53,-328,51,-324,50,-322,52,-315,54,-309,54,-314,52,-312,50,-308,49,-304,47,-303,43,-301,43,-299,42,-295,40,-292,37,-292,34,-290,34,-288,32,-286,30,-280,29,-275,30,-270,29,-268,28,-264,27,-259,23,-258,21,-255,18,-253,10,-250,9,-250,5,-253,1,-243,-1,-243,-6,-239,-3,-233,-5,-225,-8,-222,-11,-223,-13,-217,-12,-207,-15,-200,-14,-193,-19,-186,-24,-182,-26,-178,-26,-176,-27,-174,-34,-174,-37,-176,-45,-178,-48,-185,-55,-188,-61,-192,-65,-195,-69,-194,-78,-196,-86,-196,-89,-198,-91,-199,-98,-204,-105,-205,-110,-209,-112,-210,-115,-215,-115,-223,-117,-227,-119,-232,-120,-238,-124,-242,-129,-243,-133,-242,-136,-243,-141,-244,-143,-248,-146,-253,-155,-258,-159,-261,-161,-264,-166,-267,-169,-269,-172,-275,-175,-278,-174,-281,-174,-286,-172,-289,-172,-292,-170,-292,-172,-286,-176,-287,-180,-284,-182,-284,-185,-289,-191,-296,-194,-306,-195,-312,-194,-311,-197,-312,-201,-311,-203,-314,-205,-319,-206,-324,-204,-326,-205,-325,-210,-322,-212,-319,-210,-317,-213,-322,-214,-326,-217,-327,-223,-328,-225,-333,-225,-336,-228,-338,-232,-333,-235,-328,-236,-330,-241,-336,-243,-339,-249,-344,-251,-346,-254,-344,-259,-341,-262,-343,-261,-347,-261,-350,-263,-354,-264,-355,-269,-357,-269,-363,-268,-369,-264,-375,-261,-376,-258,-375,-255,-377,-252,-378,-243,-376,-239,-371,-235,-378,-233,-373,-229,-372,-221,-366,-222,-364,-212,-367,-211,-369,-217,-372,-216,-370,-209,-368,-200,-366,-196,-368,-191,-368,-186,-366,-186,-363,-178,-359,-170,-357,-162,-358,-155,-357,-150,-357,-144,-355,-138,-354,-129,-352,-118,-350,-107,-351,-99,-352,-92,-357,-89,-357,-87,-367,-82,-376,-76,-380,-73,-382,-69,-386,-61,-390,-52,-395,-42,-397,-40,-399,-36,-403,-33,-406,-31,-405,-28,-407,-24,-405,-20,-402,-17,-399,-13,-400,-11,-402,-13,-405,-11,-405,-5,-403,-5,-402,-1,-400,2,-400,4,-398,5,-394,7,-393,9,-393,11,-392,13,-390,13,-388,17,-386,19,-387,23,-388,28,-387,33,-389,36,-391,38,-392,40,-391,42,-393,44,-396,45,-398,45,-399,43,-401,42,-402,40,-400,38,-402,36,-404,36,-405,39,-408,39,-409,41,-411,41,-414,41,-418,42,-418,44,-420,46,-422,47,-424,50,-426,48,-428,50,-429,52,-428,54,-430,54,-430,57,-433,59,-434,61,-436,62,-438,65,-439,67,-442,66,-444,66,-446,67,-449,68,-453,70,-456,70,-458,71,-461,73,-467,78,-469,80,-473,81,-476,81,-480,79,-483,78,-486,80,-490,81,-495,83,-498,84,-504,86,-508,88,-510,90,-512,90,-517,91,-520,94,-525,97,-527,100,-529,102,-527,103,-526,105,-526,107,-528,109,-528,111,-530,114,-535,119,-540,123,-542,126,-546,128,-546,132,-549,133,-552,136,-553,139,-556,140,-559,142,-561,145,-564,150,-566,154,-566,156,-569,158,-571,158,-574,159,-575,157,-574,155,-573,151,-572,149,-568,145,-566,144,-566,142,-564,139,-562,138,-561,136,-558,133,-556,129,-555,126,-554,124,-553,121,-551,121,-549,119,-547,117,-549,114,-551,117,-555,120,-558,122,-561,124,-561,127,-562,130,-564,132,-567,134,-569,135,-572,136,-575,139,-573,139,-571,141,-571,143,-575,146,-578,148,-579,151,-581,154,-584,158,-586,163,-586,165,-590,168,-592,169,-595,170,-597,172,-602,172,-604,176,-609,181,-613,188,-615,191,-619,195,-619,199,-622,202,-621,206,-621,210,-623,214,-621,219,-620,228,-620,234,-622,239,-623,241,-616,240,-613,235,-612,237,-613,241,-614,245,-625,250,-628,252,-637,254,-640,259,-639,262,-646,264,-647,268,-653,271,-653,274,-655,276,-660,277,-661,282,-668,286,-670,291,-675,291,-683,291,-689,293,-699,298,-704,299,-713,300,-720,300,-730,302,-736,304,-741,303,-740,300,-743,300,-749,299,-753,297,-759,296,-759,299,-757,304,-752,305,-759,304,-763,300,-770,297,-766,294,-771,291,-777,289,-782,287,-783,285,-791,282,-792,280,-798,278,-801,278,-806,277,-811,275,-815,273,-824,272,-819,275,-814,277,-809,279,-803,280,-800,282,-793,285,-789,288,-788,292,-785,295,-791,293,-793,294,-795,292,-799,295,-800,293,-802,295,-807,293,-810,293,-810,296,-809,298,-813,300,-819,299,-823,301,-827,303,-827,305,-831,307,-829,310,-825,313,-823,316,-819,316,-815,315,-811,318,-808,317,-804,319,-805,321,-808,322,-804,324,-807,324,-812,323,-814,322,-818,323,-825,322,-832,323,-834,325,-841,328,-834,330,-822,333,-818,333,-819,330,-808,331,-812,334,-819,336,-822,338,-827,340,-834,342,-831,344,-822,345,-816,347,-815,349,-810,352,-805,352,-795,354,-791,354,-783,357,-775,356,-772,353,-769,354,-761,354,-754,352,-749,353,-738,351,-728,351,-725,350,-718,351,-710,349,-705,349,-696,347,-688,345,-683,344,-678,347,-672,348,-665,348,-657,350,-649,351,-646,349,-642,350,-641,352,-637,352,-629,347,-622,351,-621,347,-615,348,-613,349,-607,349,-600,347,-588,345,-581,344,-576,345,-569,342,-577,340,-567,338,-554,339,-550,340,-544,337,-539,339,-544,342,-541,343,-535,343,-531,344,-527,343,-522,340,-516,340,-507,338,-500,339,-492,339,-493,342,-488,343,-481,341,-481,336,-477,340,-473,340,-471,345,-477,348,-482,350,-482,356,-476,360,-469,359,-464,357,-458,351,-462,349,-453,347]],[[-571,366,-573,363,-562,365,-555,362,-550,365,-545,363,-541,358,-538,360,-542,365,-538,366,-533,365,-527,363,-524,358,-522,355,-514,352,-505,350,-505,348,-514,348,-510,346,-512,344,-521,345,-530,346,-536,346,-545,344,-560,343,-567,343,-569,345,-576,346,-581,346,-587,350,-583,350,-576,351,-569,351,-562,352,-572,353,-582,353,-590,353,-592,355,-581,357,-588,356,-597,358,-593,362,-589,364,-576,367,-571,366]],[[-523,367,-527,364,-535,367,-533,368,-526,368,-523,367]],[[-382,366,-381,364,-387,364,-392,364,-397,364,-399,364,-404,367,-402,369,-390,368,-382,366]],[[-433,366,-429,363,-424,367,-412,369,-403,364,-404,360,-394,362,-389,364,-378,361,-371,359,-370,357,-361,358,-356,355,-344,353,-340,351,-335,346,-344,344,-332,340,-324,339,-317,335,-309,334,-311,331,-320,325,-326,327,-334,332,-340,331,-341,328,-335,326,-329,323,-327,322,-323,317,-325,313,-331,315,-344,319,-337,314,-332,311,-344,312,-355,315,-361,317,-359,318,-367,321,-374,323,-389,321,-393,323,-389,327,-380,327,-370,327,-371,329,-370,332,-363,336,-365,339,-367,340,-374,343,-384,344,-381,346,-386,349,-391,349,-395,351,-397,349,-407,349,-425,350,-435,351,-443,352,-448,354,-442,356,-449,356,-451,361,-447,366,-442,368,-429,369,-433,366]],[[-502,369,-496,368,-487,369,-486,367,-490,365,-483,363,-484,358,-492,356,-497,357,-500,359,-512,363,-502,364,-508,367,-502,369]],[[718,366,710,366,700,367,704,369,710,369,717,367]],[[-466,364,-471,360,-477,360,-480,365,-480,367,-477,369,-473,371,-462,371,-453,369,-460,365,-466,364]],[[-602,357,-615,355,-618,357,-630,359,-628,361,-624,365,-620,368,-625,371,-608,372,-601,371,-588,371,-583,369,-578,367,-584,366,-596,363,-602,359,-602,357]],[[754,375,748,373,740,374,731,376,741,377,754,375]],[[-468,375,-471,373,-478,373,-484,375,-481,377,-474,378,-470,376,-468,375]],[[725,378,721,374,703,374,695,373,685,376,688,380,694,381,707,380,725,378]],[[-492,384,-489,381,-489,379,-491,375,-499,374,-504,375,-504,378,-513,378,-513,382,-507,382,-500,383,-493,383]],[[-541,381,-539,379,-535,380,-529,380,-529,377,-532,375,-548,374,-561,372,-569,372,-569,374,-559,376,-582,375,-589,376,-582,381,-577,382,-563,381,-554,378,-545,377,-552,382,-548,384,-543,383,-541,381]],[[288,354,285,353,268,354,267,356,258,357,257,360,262,361,262,364,272,368,268,369,280,373,278,375,289,378,306,381,323,382,331,384,341,385,344,383,341,381,323,379,308,376,292,372,285,367,277,362,278,358,288,354]],[[-473,385,-468,384,-458,384,-454,382,-455,380,-449,379,-446,378,-439,378,-432,377,-424,378,-414,379,-406,379,-400,377,-399,375,-402,373,-410,372,-416,373,-430,372,-441,372,-449,373,-462,374,-464,377,-464,379,-469,382,-480,382,-486,384,-484,386,-473,385]],[[-581,388,-582,384,-586,383,-590,382,-600,380,-607,379,-614,381,-606,384,-596,388,-588,387,-581,388]],[[-469,388,-471,387,-481,388,-472,389,-469,388]],[[-551,388,-560,387,-568,389,-564,390,-556,391,-549,390,-551,388]],[[124,389,112,387,104,388,107,390,104,391,114,392,116,390,124,389]],[[-548,393,-554,392,-563,392,-557,394,-555,394,-548,393]],[[-479,390,-487,389,-491,390,-493,392,-493,394,-487,394,-484,394,-478,392,-479,390]],[[-500,392,-498,390,-507,390,-515,392,-526,392,-521,393,-527,395,-527,397,-518,396,-504,394,-500,392]],[[525,392,497,390,506,396,510,397,514,396,527,394,525,392]],[[91,399,108,395,95,393,92,389,88,388,86,384,80,384,69,387,73,389,66,390,56,394,52,398,66,400,69,398,76,398,78,400,85,400,91,399]],[[127,402,137,400,130,398,115,397,100,398,92,399,87,402,102,403,110,402,115,403,127,402]],[[256,403,249,402,244,402,238,400,233,401,235,403,224,403,234,404,242,404,245,404,250,405,258,404,256,403]],[[500,394,489,394,475,395,467,397,463,401,456,402,469,405,480,406,489,404,501,399,500,394]],[[-435,398,-429,397,-436,395,-445,391,-454,391,-464,392,-470,394,-470,396,-466,397,-475,397,-480,399,-484,401,-480,403,-477,405,-471,405,-474,406,-462,406,-456,404,-447,403,-439,402,-435,398]],[[-342,416,-329,415,-318,415,-309,413,-322,410,-334,409,-338,408,-327,408,-339,404,-347,403,-356,399,-366,398,-369,397,-385,397,-378,396,-381,395,-377,393,-382,391,-389,390,-392,388,-399,386,-390,385,-403,381,-416,382,-431,381,-438,382,-447,382,-448,385,-439,386,-441,390,-438,390,-425,388,-432,391,-440,392,-436,394,-427,395,-425,397,-433,399,-435,401,-421,401,-417,400,-409,402,-420,403,-438,403,-447,404,-451,406,-457,408,-450,410,-445,411,-435,411,-427,413,-421,413,-416,412,-412,414,-405,415,-397,416,-381,416,-379,415,-364,416,-353,416,-342,416]],[[-135,418,-104,414,-113,412,-133,411,-160,411,-157,410,-139,411,-124,409,-115,410,-110,409,-116,406,-103,408,-79,410,-64,409,-61,406,-81,403,-84,402,-100,401,-89,401,-94,397,-99,394,-98,388,-92,385,-100,385,-108,383,-99,380,-98,376,-103,376,-97,371,-108,371,-102,369,-104,367,-111,367,-118,367,-112,363,-112,361,-121,363,-124,362,-117,360,-111,357,-109,353,-118,352,-122,354,-128,357,-126,354,-132,351,-119,351,-112,351,-125,346,-139,342,-153,341,-159,341,-164,339,-171,333,-182,330,-185,330,-192,328,-199,327,-203,324,-203,321,-206,317,-214,313,-212,310,-214,305,-217,300,-224,300,-231,304,-241,304,-246,307,-250,312,-258,318,-261,321,-261,326,-268,331,-267,334,-270,336,-265,342,-257,344,-255,346,-254,350,-260,348,-263,347,-267,346,-273,348,-274,351,-272,354,-267,354,-257,353,-266,356,-270,358,-275,357,-279,358,-274,363,-277,365,-281,368,-287,374,-293,375,-293,378,-306,381,-317,381,-330,381,-343,380,-348,382,-357,385,-344,387,-334,387,-355,388,-366,390,-366,392,-347,395,-329,397,-327,399,-340,401,-336,403,-318,406,-311,407,-313,409,-301,410,-286,411,-271,411,-265,409,-252,412,-240,410,-233,410,-223,408,-234,411,-234,413,-217,416,-199,416,-193,418,-175,418,-135,418]]];
+const RHO=42000;
+const DECL={79:0,172:23.44,355:-23.44},DNAME={79:'kovo 20 d.',172:'birželio 21 d.',355:'gruodžio 21 d.'};
+const M={t:12,doy:79,play:!RM,fou:0};
+const STARS=[];for(let i=0;i<240;i++)STARS.push([Math.random()*6.2832,Math.random(),Math.random()*1.2+.4]);
+const NN=180,oc=document.createElement('canvas');oc.width=oc.height=NN;const og=oc.getContext('2d'),img=og.createImageData(NN,NN);
+const nightImg=(dec,L)=>{const sd=Math.sin(dec*D2R),cd=Math.cos(dec*D2R),d=img.data;for(let j=0;j<NN;j++)for(let i=0;i<NN;i++){const px=(i+.5)/NN*2-1,py=(j+.5)/NN*2-1,rn=Math.hypot(px,py),o=(j*NN+i)*4;if(rn>1.01){d[o+3]=0;continue}const th=2*Math.atan(rn*RHO/K),lat=Math.PI/2-th,lon=Math.atan2(px,py),el=Math.asin(Math.sin(lat)*sd+Math.cos(lat)*cd*Math.cos(lon-L*D2R))/D2R,a=el>0?0:el>-6?(-el/6)*.5:Math.min(.8,.5+(-el-6)/12*.3);d[o]=3;d[o+1]=6;d[o+2]=18;d[o+3]=a*255}og.putImageData(img,0,0);};
+const mc=document.createElement('canvas');
+const mapGeo=s=>{const W=s.W,H=s.H,cx=W/2,cy=H/2,Rp=.47*Math.min(W,H),kk=Rp/RHO;return{cx,cy,Rp,P:(la,lo)=>{const r=K*Math.tan((90-la)*D2R/2)*kk;return[cx+r*Math.sin(lo*D2R),cy+r*Math.cos(lo*D2R)]},rr:la=>K*Math.tan((90-la)*D2R/2)*kk};};
+const S0=scene('c0',w=>w<700?1:.62,(now,dt)=>{
+ const s=S0,g=s.g,W=s.W,H=s.H,m=mapGeo(s);
+ if(M.play){const dh=dt/1000*1.2;M.t=(M.t+dh)%24;M.fou+=dh*12.27;$('r0').value=M.t;}
+ g.fillStyle='#0a0e18';g.fillRect(0,0,W,H);
+ const rot=M.t/23.934*6.2832,big=Math.hypot(W,H)/2;
+ g.fillStyle='rgba(220,230,255,.75)';
+ for(const st of STARS){const a=st[0]-rot,r=m.Rp+6+st[1]*(big-m.Rp),x=m.cx+r*Math.sin(a),y=m.cy+r*Math.cos(a);if(x<0||y<0||x>W||y>H)continue;g.fillRect(x,y,st[2],st[2]);}
+ g.drawImage(mc,0,0,W,H);
+ const dec=DECL[M.doy],L=(12-M.t)*15;
+ nightImg(dec,L);
+ g.save();g.beginPath();g.arc(m.cx,m.cy,m.Rp,0,7);g.clip();g.imageSmoothingEnabled=true;g.drawImage(oc,m.cx-m.Rp,m.cy-m.Rp,2*m.Rp,2*m.Rp);g.restore();
+ const sp=m.P(dec,L);glow(g,sp[0],sp[1],20,'rgba(255,216,77,.85)');dot(g,sp[0],sp[1],4,'#fff6cf');txt(g,'Saulė zenite',sp[0],sp[1]-19,'#ffd84d','center',13,600);
+ const v=m.P(54.69,25.28),fa=M.fou*D2R,fl=11;g.strokeStyle='#c9b8ff';g.lineWidth=2.5;g.beginPath();g.moveTo(v[0]-fl*Math.cos(fa),v[1]-fl*Math.sin(fa));g.lineTo(v[0]+fl*Math.cos(fa),v[1]+fl*Math.sin(fa));g.stroke();dot(g,v[0],v[1],3,'#fff');txt(g,'Vilnius',v[0]+9,v[1]+13,'#ffffff','left',13,600);
+ glow(g,m.cx,m.cy,24,'rgba(201,184,255,.95)');dot(g,m.cx,m.cy,3.5,'#fff');txt(g,'Z',m.cx+13,m.cy-13,'#c9b8ff','left',16,700);
+ $('v0').textContent=`${hh(M.t)} UTC · ${DNAME[M.doy]}`;
+});
+S0.anim=()=>M.play;
+S0.onfit=()=>{const s=S0,W=s.W,H=s.H,dpr=s.dpr,m=mapGeo(s);mc.width=Math.round(W*dpr);mc.height=Math.round(H*dpr);const g=mc.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+ g.save();g.beginPath();g.arc(m.cx,m.cy,m.Rp,0,7);g.fillStyle='#0f2339';g.fill();g.clip();
+ g.fillStyle='#3a5a45';g.strokeStyle='rgba(220,240,220,.28)';g.lineWidth=.6;
+ for(const pg of LAND){let north=false;for(const r of pg){for(let i=1;i<r.length;i+=2)if(r[i]/5>-58){north=true;break}if(north)break}if(!north)continue;
+  g.beginPath();for(const r of pg){for(let i=0;i<r.length;i+=2){const q=m.P(Math.max(-70,r[i+1]/5),r[i]/5);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.closePath()}g.fill('evenodd');g.stroke();}
+ g.strokeStyle='rgba(159,220,255,.16)';g.lineWidth=1;
+ for(const la of [60,30,-30]){g.beginPath();g.arc(m.cx,m.cy,m.rr(la),0,7);g.stroke();}
+ for(let lo=0;lo<360;lo+=30){const q=m.P(-70,lo);g.beginPath();g.moveTo(m.cx,m.cy);g.lineTo(q[0],q[1]);g.stroke();}
+ g.strokeStyle='rgba(255,216,77,.45)';g.setLineDash([4,5]);g.beginPath();g.arc(m.cx,m.cy,m.rr(0),0,7);g.stroke();g.setLineDash([]);
+ g.restore();
+ g.strokeStyle='rgba(159,220,255,.55)';g.setLineDash([3,6]);g.beginPath();g.arc(m.cx,m.cy,m.Rp,0,7);g.stroke();g.setLineDash([]);
+ const lab=(la,t,lo)=>{const q=m.P(la,lo);txt(g,t,q[0],q[1],'#dfe6f3','center',13,600);};
+ lab(0,'pusiaujas ×2',-128);lab(-30,'30° P ×4',-132);
+ const e=m.P(-50.5,0);txt(g,'krašte ×12 · toliau Antarktida',e[0],e[1],'#dff3ff','center',13,600);
+};
+$('b0').addEventListener('click',()=>{M.play=!M.play;$('b0').textContent=M.play?'Sustabdyti':'Leisti';S0.dirty=true;});
+$('r0').addEventListener('input',e=>{const t=+e.target.value;M.fou+=(t-M.t)*12.27;M.t=t;if(M.play){M.play=false;$('b0').textContent='Leisti';}S0.dirty=true;});
+document.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{M.doy=+b.dataset.d;document.querySelectorAll('[data-d]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));S0.dirty=true;}));
+
+/* 1: zoom into Z */
+const OB=[['Mėnulis',384400,3474,28,'#e3e8f2'],['Marsas',.38*AU,6779,-58,'#ff8a65'],['Venera',.28*AU,12104,-118,'#f3e2b0'],['Saulė',AU,1392700,14,'#ffd84d'],['Jupiteris',4.2*AU,139820,100,'#e8c39e'],['Saturnas',8*AU,116460,-150,'#e9d8a6'],['Neptūnas',28.8*AU,49244,40,'#7fb2ff'],['Voyager 1 zondas',170*AU,0,-32,'#9fdcff'],['Siriusas',8.6*LY,2.38e6,128,'#cfe3ff'],['Proksima Kentauro',4.2465*LY,214000,-84,'#ffb08a'],['Paukščių Tako centras',26700*LY,0,58,'#c9b8ff'],['Andromedos galaktika',2.5e6*LY,152000*LY,-128,'#c9b8ff']].map(o=>({n:o[0],d:K*K/o[1],s:o[2]*K*K/(o[1]*o[1]),a:o[3]*D2R,c:o[4]}));
+const EDGE=K*K/(46.5e9*LY);
+const unit=km=>{const m=km*1000,U=[[1e3,'km'],[1,'m'],[1e-2,'cm'],[1e-3,'mm'],[1e-6,'µm'],[1e-9,'nm'],[1e-12,'pm']];for(const[u,n]of U)if(m>=u*.9995){const v=m/u;return(v>=100?nf(v):fmt(v,v>=10?0:1))+' '+n;}return fmt(m/1e-12,2)+' pm';};
+const ZM={v:RM?520:0,play:!RM,hold:0},Z0=4.6,Z1=-15.75;
+const S1=scene('c1',w=>w<700?.95:.52,(now,dt)=>{
+ const s=S1,g=s.g,W=s.W,H=s.H;
+ if(ZM.play){if(ZM.v>=1000){ZM.hold+=dt;if(ZM.hold>2600){ZM.v=0;ZM.hold=0;}}else ZM.v=Math.min(1000,ZM.v+dt/26);$('r1').value=ZM.v;}
+ sky(s);
+ const Wk=Math.pow(10,Z0-ZM.v/1000*(Z0-Z1)),sc=W/Wk,cx=W/2,cy=H*.45;
+ const gy=cy+K*sc;
+ if(gy<H+2){g.fillStyle='#17212f';g.fillRect(0,gy,W,H-gy);g.strokeStyle='#ffd84d';g.lineWidth=2;g.beginPath();g.moveTo(0,gy);g.lineTo(W,gy);g.stroke();txt(g,'Žemė – 12 742 km žemiau Z',W/2,gy+16<H-4?gy+16:gy-12,'#ffd84d','center',13,600);}
+ const re=EDGE*sc;if(re>2&&re<2*Math.max(W,H)){g.strokeStyle='rgba(201,184,255,.8)';g.lineWidth=1.5;g.setLineDash([4,4]);g.beginPath();g.arc(cx,cy,re,0,7);g.stroke();g.setLineDash([]);txt(g,'stebimos visatos kraštas',cx,cy-re-12>14?cy-re-12:cy+re+14,'#c9b8ff','center',13,600);}
+ let merged=0;
+ for(const o of OB){const r=o.d*sc;if(r<9){merged++;continue;}const x=cx+Math.cos(o.a)*r,y=cy+Math.sin(o.a)*r,rad=Math.max(2.5,o.s*sc/2);
+  if(x<-rad-120||x>W+rad+120||y<-rad-30||y>H+rad+30)continue;
+  if(rad>4)glow(g,x,y,rad*1.6,o.c==='#ffd84d'?'rgba(255,216,77,.5)':'rgba(200,210,255,.18)');else glow(g,x,y,9,'rgba(220,230,255,.35)');
+  dot(g,x,y,rad,o.c);
+  const left=x>W*.62,lx=left?x-rad-8:x+rad+8;
+  txt(g,o.n,lx,y-8,o.c,left?'right':'left',13,600);
+  txt(g,`${unit(o.d)} nuo Z`+(o.s>0?` · ${unit(o.s)}`:''),lx,y+9,'#cfd8ea',left?'right':'left',13,400);}
+ glow(g,cx,cy,26,'rgba(201,184,255,.95)');dot(g,cx,cy,3.5,'#fff');txt(g,'Z',cx+14,cy-14,'#c9b8ff','left',16,700);
+ if(merged>=OB.length-1)txt(g,merged===OB.length?'čia visas dangus':'čia Saulė, planetos ir žvaigždės',cx-16,cy+2,'#cfd8ea','right',13,600);
+ txt(g,`Kadro plotis: ${unit(Wk)}`,12,16,'#dfe6f3','left',13,600);
+});
+S1.anim=()=>ZM.play;
+$('b1').addEventListener('click',()=>{ZM.play=!ZM.play;$('b1').textContent=ZM.play?'Sustabdyti':'Leisti';if(ZM.play&&ZM.v>=1000)ZM.v=0;S1.dirty=true;});
+$('r1').addEventListener('input',e=>{ZM.v=+e.target.value;if(ZM.play){ZM.play=false;$('b1').textContent='Leisti';}S1.dirty=true;});
+
+/* 2: light arcs */
+const sunArc=(th,sg)=>{const sun=[AU,R],G=realPt(th,sg),vx=G[0]-sun[0],vy=G[1]-sun[1],L=Math.hypot(vx,vy),ux=vx/L,uy=vy/L;
+ const ox=sun[0],oy=sun[1]-R,b=ox*ux+oy*uy,c=ox*ox+oy*oy-R*R,di=b*b-c;let wh=L;if(di>0){const w1=-b-Math.sqrt(di);if(w1<L-1e-3)wh=w1;}
+ const es=[];for(let i=0;i<=240;i++)es.push(L*Math.pow(1e-9,i/240));for(let i=0;i<=100;i++)es.push(Math.min(L,3*R)*i/100);es.sort((a,b)=>b-a);
+ const pts=[];let hit=-1;for(const e of es){const w=L-e;if(w>wh&&hit<0){hit=pts.length;pts.push(inv(sun[0]+ux*wh,sun[1]+uy*wh));}pts.push(inv(sun[0]+ux*w,sun[1]+uy*w));}
+ return{pts,hit};};
+const FAN=[];for(let x=1500;x<=26000;x+=1500)FAN.push(sunArc(2*Math.atan(x/K),1).pts);
+const AR={x:4055,arc:null,ph:0};
+const setObs=x=>{AR.x=x;const th=2*Math.atan(Math.abs(x)/K),sg=x<0?-1:1;AR.arc=sunArc(th,sg);AR.th=th;AR.sg=sg;AR.ph=0;
+ const la=90-th/D2R,el=sg>0?90-Math.abs(la):-(90-Math.abs(la)),ls=Math.abs(la)<.05?'Pusiaujas':`${fmt(Math.abs(la),1)}° ${la>=0?'Š':'P'} platumos`;
+ let place=Math.abs(x-4055)<120?'Vilnius vidurdienį':Math.abs(x+4055)<120?'Vilnius vidurnaktį':`${ls}, ${sg>0?'vidurdienis':'vidurnaktis'}`;
+ let h;if(Math.abs(el)<.4)h=`<b>Šiaurės ašigalis.</b> Lankas tik paliečia žemę – Saulė ant horizonto.`;
+ else if(el>0)h=`<b>${place}.</b> Lankas atsiremia į žemę ${fmt(el,1)}° kampu – tiek Saulė pakilusi virš horizonto.`;
+ else h=`<b>${place}.</b> Lankas pirmiau atsitrenkia į žemę dienos pusėje, o iki čia turėtų eiti po žeme. Saulė ${fmt(-el,1)}° po horizontu – naktis.`;
+ $('v2').innerHTML=h;$('r2').value=x;document.querySelectorAll('[data-x]').forEach(b=>b.setAttribute('aria-pressed',Math.abs(+b.dataset.x-x)<1?'true':'false'));S2.dirty=true;};
+const S2=scene('c2',w=>w<700?.62:.46,(now,dt)=>{
+ const s=S2,g=s.g,W=s.W,H=s.H,k=W/52000,gy=.12*H+K*k,X=x=>W/2+x*k,Y=y=>gy-y*k,T=p=>[X(p[0]),Y(p[1])];
+ sky(s);g.fillStyle='#121824';g.fillRect(0,gy,W,H-gy);
+ g.lineWidth=1;g.strokeStyle='rgba(255,216,77,.22)';for(const f of FAN){line(g,f.map(T));g.stroke();}
+ g.lineWidth=3;g.strokeStyle='#5d6884';g.beginPath();g.moveTo(0,gy);g.lineTo(X(0),gy);g.stroke();g.strokeStyle='#ffd84d';g.beginPath();g.moveTo(X(0),gy);g.lineTo(W,gy);g.stroke();
+ txt(g,'naktis',X(-19000),gy-12,'#aab4c8','center',13,600);txt(g,'diena',X(19000),gy-12,'#ffd84d','center',13,600);txt(g,'po žeme',X(-19000),Math.min(H-12,gy+26),'#7c879c','center',13,400);
+ const a=AR.arc,P=a.pts.map(T),end=a.hit<0?P.length:a.hit+1;
+ g.lineWidth=2.5;g.strokeStyle='#ffd84d';line(g,P.slice(0,end));g.stroke();
+ if(a.hit>=0){g.strokeStyle='#ff6f6f';g.lineWidth=2;g.setLineDash([6,5]);line(g,P.slice(a.hit));g.stroke();g.setLineDash([]);}
+ if(!RM){let len=[0];for(let i=1;i<end;i++)len.push(len[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const tot=len[end-1];AR.ph=(AR.ph+dt/2600)%1.35;const f=Math.min(1,AR.ph)*tot;let i=1;while(i<end-1&&len[i]<f)i++;const u=(f-len[i-1])/Math.max(1e-9,len[i]-len[i-1]),px=P[i-1][0]+(P[i][0]-P[i-1][0])*u,py=P[i-1][1]+(P[i][1]-P[i-1][1])*u;glow(g,px,py,10,'rgba(255,240,180,.9)');if(AR.ph>=1&&a.hit>=0)glow(g,P[a.hit][0],P[a.hit][1],16,'rgba(255,111,111,.85)');}
+ const ox=X(AR.x);g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(ox,gy);g.lineTo(ox,gy-12);g.stroke();dot(g,ox,gy-15,3,'#fff');
+ glow(g,X(0),Y(K),26,'rgba(201,184,255,.9)');glow(g,X(0),Y(K),12,'rgba(255,216,77,.9)');dot(g,X(0),Y(K),3,'#fff');
+ txt(g,'Z + Saulė',X(0)+16,Y(K)-4,'#c9b8ff','left',13,600);txt(g,'Šiaurės ašigalis',X(0),gy+16,'#cfd8ea','center',13,400);
+});
+S2.anim=()=>!RM;
+$('r2').addEventListener('input',e=>setObs(+e.target.value));
+document.querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click',()=>setObs(+b.dataset.x)));
+
+/* 3: ship and horizon */
+const SH={h:2,d:15};
+const arcPts=(x1,y1,x2,y2,n)=>{const a=inv(x1,y1),b=inv(x2,y2),o=[];for(let i=0;i<=n;i++){const u=i/n;o.push(inv(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u));}return o;};
+const hidden=(q,n)=>{const p=arcPts(0,SH.h/1000,SH.d,q/1000,n||80);for(let i=1;i<p.length-1;i++)if(p[i][1]<-1e-10)return true;return false;};
+const hidH=()=>{if(!hidden(0))return 0;if(hidden(40))return 40;let lo=0,hi=40;for(let i=0;i<26;i++){const m=(lo+hi)/2;if(hidden(m))lo=m;else hi=m;}return hi;};
+const shipTxt=(hid,dh)=>{$('v3a').textContent=fmt(SH.h,SH.h%1?1:0)+' m';$('v3b').textContent=fmt(SH.d,1)+' km';$('v3').innerHTML=`<b>Horizontas – ${fmt(dh,1)} km.</b> `+(hid>=40?'Laivas visas paslėptas už horizonto.':hid<.05?'Laivas matomas visas.':`Laivo apačioje paslėpta ${fmt(hid,hid<10?1:0)} m.`);};
+const updShip=()=>{shipTxt(hidH(),Math.sqrt(2*R*SH.h/1000));S3.dirty=true;};
+const S3=scene('c3',w=>w<700?.66:.36,()=>{
+ const s=S3,g=s.g,W=s.W,H=s.H,pad=14,X=x=>pad+(x+.8)/32.8*(W-2*pad),gy=H*.8,sy=(gy-16)/46,Y=m=>gy-m*sy;
+ sky(s);g.fillStyle='#0f2a44';g.fillRect(0,gy,W,H-gy);g.strokeStyle='#4f86b8';g.lineWidth=1.5;g.beginPath();g.moveTo(0,gy);g.lineTo(W,gy);g.stroke();
+ const hid=hidH(),dh=Math.sqrt(2*R*SH.h/1000);
+ for(let q=0;q<=40;q+=4){const p=arcPts(0,SH.h/1000,SH.d,q/1000,90).map(v=>[X(v[0]),Y(v[1]*1000)]),hd=q<hid-1e-6;g.lineWidth=hd?1.6:1.3;g.strokeStyle=hd?'rgba(255,111,111,.85)':'rgba(255,216,77,.6)';g.setLineDash(hd?[5,4]:[]);line(g,p);g.stroke();}
+ g.setLineDash([]);
+ if(dh<32){const hx=X(dh);g.strokeStyle='#9fdcff';g.lineWidth=2;g.beginPath();g.moveTo(hx,gy-6);g.lineTo(hx,gy+6);g.stroke();txt(g,'horizontas',hx,gy+18,'#9fdcff','center',13,600);}
+ const sx=X(SH.d),w2=11;
+ g.fillStyle='#d9dee8';g.beginPath();g.moveTo(sx-w2,Y(10));g.lineTo(sx+w2,Y(10));g.lineTo(sx+w2*.7,Y(0));g.lineTo(sx-w2*.7,Y(0));g.closePath();g.fill();
+ g.fillRect(sx-w2*.5,Y(22),w2,Y(10)-Y(22));g.fillStyle='#d9dee8';g.fillRect(sx-1,Y(40),2,Y(22)-Y(40));
+ if(hid>0){g.fillStyle='rgba(255,111,111,.55)';g.fillRect(sx-w2-3,Y(Math.min(40,hid)),2*w2+6,Y(0)-Y(Math.min(40,hid)));}
+ const ex=X(0);g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(ex,gy);g.lineTo(ex,Y(SH.h));g.stroke();dot(g,ex,Y(SH.h),4,'#fff');txt(g,'akys',ex+8,Y(SH.h)-12,'#fff','left',13,600);
+ txt(g,'laivas',sx,Y(40)-12,'#d9dee8','center',13,600);txt(g,'vanduo',X(26),gy+18,'#7fb0dc','center',13,400);
+ shipTxt(hid,dh);
+});
+$('r3a').addEventListener('input',e=>{SH.h=+e.target.value;updShip();});
+$('r3b').addEventListener('input',e=>{SH.d=+e.target.value;updShip();});
+
+/* 4: gravity */
+const GC=[0,.35,-.35,.8,-.8,1.6,-1.6,3.5,-3.5].map(c=>c*K);
+const PT=[];const spawn=p=>{p.ci=Math.floor(Math.random()*(GC.length+1));p.side=Math.random()<.5?0:1;p.u=Math.random()*.15;p.v=1/(2600+Math.random()*2600);p.wait=Math.random()*1500;p.flash=0;return p;};
+for(let i=0;i<34;i++)PT.push(spawn({}));
+const gpos=(p,u)=>{if(p.ci===GC.length)return[0,K*(1-u)];const c=GC[p.ci],r=Math.hypot(c,K),fz=Math.atan2(K,-c),ft=p.side?0:Math.PI,f=fz+(ft-fz)*u;return[c+r*Math.cos(f),r*Math.sin(f)];};
+const S4=scene('c4',w=>w<700?.8:.5,(now,dt)=>{
+ const s=S4,g=s.g,W=s.W,H=s.H,k=H/(2.7*K),X=x=>W/2+x*k,Y=y=>H/2-y*k;
+ sky(s);g.fillStyle='#121824';g.fillRect(0,H/2,W,H/2);
+ g.lineWidth=1.2;
+ for(const c of GC){const r=Math.hypot(c,K);g.strokeStyle='rgba(201,184,255,.45)';g.beginPath();g.arc(X(c),Y(0),r*k,0,7);g.stroke();
+  for(const x of [c-r,c+r]){const px=X(x);if(px<-5||px>W+5)continue;g.fillStyle='#c9b8ff';g.beginPath();g.moveTo(px-5,H/2-12);g.lineTo(px+5,H/2-12);g.lineTo(px,H/2-3);g.closePath();g.fill();}}
+ g.strokeStyle='rgba(201,184,255,.45)';g.beginPath();g.moveTo(X(0),Y(K));g.lineTo(X(0),Y(-K));g.stroke();
+ g.strokeStyle='#ffd84d';g.lineWidth=3;g.beginPath();g.moveTo(0,H/2);g.lineTo(W,H/2);g.stroke();
+ if(!RM)for(const p of PT){if(p.wait>0){p.wait-=dt;continue;}if(p.flash>0){p.flash-=dt;const q=gpos(p,1);glow(g,X(q[0]),Y(q[1]),12,'rgba(255,240,200,.8)');if(p.flash<=0)spawn(p);continue;}p.u+=dt*p.v;if(p.u>=1){p.u=1;p.flash=350;}const q=gpos(p,p.u);dot(g,X(q[0]),Y(q[1]),2.6,'#f1ecff');}
+ glow(g,X(0),Y(K),26,'rgba(201,184,255,.95)');dot(g,X(0),Y(K),3.5,'#fff');txt(g,'Z – stumia',X(0)+16,Y(K)-2,'#c9b8ff','left',14,700);
+ glow(g,X(0),Y(-K),22,'rgba(255,111,111,.7)');dot(g,X(0),Y(-K),3.5,'#fff');txt(g,'Z′ – Z atspindys, traukia',X(0)+16,Y(-K)+2,'#ff9d9d','left',14,700);
+ txt(g,'žemė',14,H/2-12,'#ffd84d','left',13,600);
+});
+S4.anim=()=>!RM;
+
+/* 5: mirror */
+const MR={v:RM?1000:0,play:!RM,dir:1,hold:0};
+const MK=[['Š. ašigalis',0,1],['Vilnius',4055,-1],['pusiaujas',12742,1],['Havajai',-8988,1],['pusiaujas',-12742,-1],['30° P',22070,-1]];
+const PH=[];for(let i=0;i<=700;i++){const f=(-89.995+179.99*i/700)*D2R;PH.push(K*Math.tan(f));}
+const MST=[];for(let i=0;i<160;i++)MST.push([Math.random(),Math.random(),Math.random()*1.2+.4]);
+const S5=scene('c5',w=>w<700?.9:.5,(now,dt)=>{
+ const s=S5,g=s.g,W=s.W,H=s.H;
+ if(MR.play){if(MR.hold>0)MR.hold-=dt;else{MR.v+=MR.dir*dt/6;if(MR.v>=1000){MR.v=1000;MR.dir=-1;MR.hold=2600;}if(MR.v<=0){MR.v=0;MR.dir=1;MR.hold=1600;}}$('r5').value=MR.v;}
+ const t=MR.v/1000,k=W/46000,gy=H*.8,X=x=>W/2+x*k,Y=y=>gy-y*k,Hc=K/Math.max(t,1e-4);
+ const mp=x=>t<1e-4?[x,0]:[Hc*Hc*x/(x*x+Hc*Hc),Hc*x*x/(x*x+Hc*Hc)];
+ sky(s);
+ g.fillStyle=`rgba(18,24,36,${(1-t)**2})`;g.fillRect(0,gy,W,H-gy);
+ const bx=X(0),by=Y(R),br=R*k;
+ if(t>.02){g.fillStyle='rgba(220,230,255,'+(.8*t*t)+')';for(const st of MST){const x=st[0]*W,y=st[1]*H;if(Math.hypot(x-bx,y-by)<br+6)continue;g.fillRect(x,y,st[2],st[2]);}}
+ if(t>.85){g.fillStyle=`rgba(22,32,48,${(t-.85)/.15})`;g.beginPath();g.arc(bx,by,br,0,7);g.fill();}
+ g.strokeStyle='rgba(201,184,255,.6)';g.lineWidth=1.5;g.setLineDash([5,5]);g.beginPath();g.arc(X(0),Y(Hc),Hc*k,0,7);g.stroke();g.setLineDash([]);
+ for(const mk of MK){g.strokeStyle=`rgba(201,184,255,${.5*t})`;g.lineWidth=1;g.beginPath();g.moveTo(X(0),Y(K));g.lineTo(X(mk[1]),gy);g.stroke();g.strokeStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(X(mk[1]),gy,3.5,0,7);g.stroke();}
+ const ice=61330;g.lineWidth=2.5;let prev=null;
+ for(const x of PH){const p=mp(x),q=[X(p[0]),Y(p[1])],c=Math.abs(x)>ice?'#ffffff':'#7fd1a0';if(prev&&Math.hypot(q[0]-prev[0],q[1]-prev[1])<W){g.strokeStyle=c;g.beginPath();g.moveTo(prev[0],prev[1]);g.lineTo(q[0],q[1]);g.stroke();}prev=q;}
+ glow(g,X(0),Y(K),24,'rgba(201,184,255,.95)');dot(g,X(0),Y(K),3.5,'#fff');txt(g,'Z',X(0)+14,Y(K)-14,'#c9b8ff','left',16,700);
+ for(const mk of MK){const p=mp(mk[1]),x=X(p[0]),y=Y(p[1]);dot(g,x,y,4,'#ffd84d');if(x<-30||x>W+30||y<-20)continue;let al=mk[1]===0?'center':mk[1]>0?'left':'right',dx=mk[1]===0?0:Math.sign(mk[1])*9;if(al==='left'&&x>W-70){al='right';dx=-9;}if(al==='right'&&x<70){al='left';dx=9;}txt(g,mk[0],x+dx,y+mk[2]*15,'#fff2c0',al,13,600);}
+ if(t>.97)txt(g,'Pietų ašigalis ir Antarktida',X(0),Y(K)-30,'#ffffff','center',13,600);
+ $('v5b').textContent=t<.03?'Plokščias pasaulis':t>.97?'Atspindys':'Veidrodis leidžiasi…';
+ $('v5').innerHTML=t<.03?'<b>Plokščias pasaulis.</b> Violetinis veidrodis dar begalybėje, žemė tiesi.':t>.97?'<b>Atspindys – rutulys tarp ašigalio ir Z.</b> Kiekvienas jo taškas guli vienoje tiesėje su Z ir savo vieta plokščiame pasaulyje.':'<b>Veidrodis leidžiasi link Z,</b> o žemė linksta aukštyn. Tolimi pietūs keliauja link Z.';
+});
+S5.anim=()=>MR.play;
+$('b5').addEventListener('click',()=>{MR.play=!MR.play;$('b5').textContent=MR.play?'Sustabdyti':'Leisti';S5.dirty=true;});
+$('r5').addEventListener('input',e=>{MR.v=+e.target.value;if(MR.play){MR.play=false;$('b5').textContent='Leisti';}S5.dirty=true;});
+
+/* 6: moon and eclipses */
+const MO={b:2,ph:0,arc:null,low:0};
+const moonArc=b=>{const d=384400,sun=[AU,R],moon=[-d*Math.cos(b*D2R),R-d*Math.sin(b*D2R)],vx=moon[0]-sun[0],vy=moon[1]-sun[1],L=Math.hypot(vx,vy),ux=vx/L,uy=vy/L;
+ const w0=(0-sun[0])*ux+(R-sun[1])*uy,p=Math.hypot(sun[0]+ux*w0,sun[1]+uy*w0-R);
+ let we=Infinity;if(p<R)we=w0-Math.sqrt(R*R-p*p);
+ const ws=[0,L];for(let i=0;i<=170;i++){ws.push(w0-Math.pow(10,1+i/170*(Math.log10(w0)-1)));ws.push(w0+Math.pow(10,1+i/170*(Math.log10(L-w0)-1)));}
+ for(let i=0;i<=260;i++)ws.push(w0-45000+90000*i/260);
+ const arr=ws.filter(w=>w>=0&&w<=L).sort((a,b)=>a-b),pts=[];let hit=-1;
+ for(const w of arr){if(w>we&&hit<0){hit=pts.length;pts.push(inv(sun[0]+ux*we,sun[1]+uy*we));}pts.push(inv(sun[0]+ux*w,sun[1]+uy*w));}
+ return{pts,hit};};
+const updMoon=()=>{MO.arc=moonArc(MO.b);MO.low=Math.min(...MO.arc.pts.map(q=>q[1]));const ecl=MO.arc.hit>=0;$('v6a').textContent=fmt(MO.b,2)+'°';
+ $('v6').innerHTML=ecl?'<b>Užtemimas.</b> Lankas iš Saulės į Mėnulį pirmiau atsitrenkia į žemę, o toliau turėtų eiti po ja. Mėnulis patenka į plokštumos šešėlį.':`<b>Pilnatis.</b> Lankas iš Saulės į Mėnulį nusileidžia iki ${nf(Math.max(0,MO.low))} km aukščio ir vėl pakyla prie Z, todėl Mėnulis apšviestas.`;S6.dirty=true;};
+const S6=scene('c6',w=>w<700?1:.56,(now,dt)=>{
+ const s=S6,g=s.g,W=s.W,H=s.H,k=H/(2.3*K),X=x=>W/2+x*k,Y=y=>H*.04+(1.12*K-y)*k,T=q=>[X(q[0]),Y(q[1])],gy=Y(0);
+ sky(s);g.fillStyle='#121824';g.fillRect(0,gy,W,H-gy);
+ g.strokeStyle='#ffd84d';g.lineWidth=3;g.beginPath();g.moveTo(0,gy);g.lineTo(W,gy);g.stroke();
+ const a=MO.arc,P=a.pts.map(T),end=a.hit<0?P.length:a.hit+1;
+ g.lineWidth=2.5;g.strokeStyle='#ffd84d';line(g,P.slice(0,end));g.stroke();
+ if(a.hit>=0){g.strokeStyle='#ff6f6f';g.lineWidth=2;g.setLineDash([6,5]);line(g,P.slice(a.hit));g.stroke();g.setLineDash([]);}
+ if(!RM){const len=[0];for(let i=1;i<end;i++)len.push(len[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const tot=len[end-1];MO.ph=(MO.ph+dt/3200)%1.3;const f=Math.min(1,MO.ph)*tot;let i=1;while(i<end-1&&len[i]<f)i++;const u=(f-len[i-1])/Math.max(1e-9,len[i]-len[i-1]);glow(g,P[i-1][0]+(P[i][0]-P[i-1][0])*u,P[i-1][1]+(P[i][1]-P[i-1][1])*u,10,'rgba(255,240,180,.9)');if(MO.ph>=1&&a.hit>=0)glow(g,P[a.hit][0],P[a.hit][1],16,'rgba(255,111,111,.85)');}
+ const zx=X(0),zy=Y(K);glow(g,zx,zy,24,'rgba(201,184,255,.9)');glow(g,zx,zy,10,'rgba(255,216,77,.9)');dot(g,zx-9,zy+3,4.5,a.hit>=0?'#a14a3a':'#e3e8f2');dot(g,zx,zy,3,'#fff');
+ txt(g,'Z: Saulė ir Mėnulis',zx+16,zy-6,'#c9b8ff','left',13,600);
+ glow(g,zx,Y(-K),18,'rgba(255,111,111,.6)');dot(g,zx,Y(-K),3,'#fff');txt(g,'Z′',zx+12,Y(-K),'#ff9d9d','left',13,600);
+ txt(g,'žemė',12,gy-12,'#ffd84d','left',13,600);txt(g,'po žeme',12,gy+16,'#7c879c','left',13,400);
+});
+S6.anim=()=>!RM;
+$('r6').addEventListener('input',e=>{MO.b=+e.target.value;updMoon();});
+if(RM){M.play=false;$('b0').textContent='Leisti';ZM.play=false;$('b1').textContent='Leisti';MR.play=false;$('b5').textContent='Leisti';}
+setObs(4055);updShip();updMoon();
+const io=new IntersectionObserver(es=>{for(const e of es){const s=SC.find(q=>q.c===e.target);if(s){s.vis=e.isIntersecting;if(s.vis)s.dirty=true;}}},{rootMargin:'120px'});
+SC.forEach(s=>{s.fit();io.observe(s.c);});
+addEventListener('resize',()=>SC.forEach(s=>s.fit()));
+let last=performance.now();
+const loop=now=>{const dt=Math.min(100,now-last);last=now;for(const s of SC)if(s.vis&&(s.anim()||s.dirty)){s.dirty=false;s.draw(now,dt);}requestAnimationFrame(loop);};
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
